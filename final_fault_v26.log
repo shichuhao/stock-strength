@@ -1,0 +1,18 @@
+=== 阶段 1：正常生成 final/ ===
+   [22:36:09]   各块进程树峰值 RSS：max 0.59 GB，median 0.59 GB
+   final/ 7 个文件，SHA256 已记录
+=== 阶段 2：故障注入（旧目录已移走、新目录未就位）===
+   RuntimeError: 故障注入：final_swap —— 旧目录已移走、新目录尚未就位时中断
+   finalize exit=1（期望非 0）
+  ✅ final/ 仍然存在
+  ✅ final/ 内容与切换前一致
+   残留目录：无
+=== 阶段 3：模拟硬崩溃残留，验证自动恢复 ===
+   已构造：final/ 不存在，旧结果在 _final_prev/（7 项）
+   [22:36:12]   各块进程树峰值 RSS：max 0.59 GB，median 0.59 GB
+   finalize exit=0（期望 0）
+  ✅ final/ 已重新生成
+  ✅ 内容与阶段 1 一致
+   _final_prev 是否已清理：是
+
+RESULT: PASS

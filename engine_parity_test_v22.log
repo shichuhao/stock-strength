@@ -1,0 +1,83 @@
+=== 新旧引擎数学对照 V2.2（同参 / 单 session / tol=1e-10）===
+
+[A] 冻结参数一致性
+  ✅ BETA_WINDOW    model=2400  engine_v2=2400
+  ✅ BETA_MIN       model=600  engine_v2=600
+  ✅ VOL_WINDOW     model=120  engine_v2=120
+  ✅ VOL_MIN        model=30  engine_v2=30
+  ✅ STD_CLIP       model=4.0  engine_v2=4.0
+  ✅ EMA_HALFLIFE   model=5  engine_v2=5
+  ✅ 两模块冻结常量完全一致
+
+[对照] AM session, 参数 beta=60/20 vol=30/10, seed=2026
+  ✅ r_i       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ r_m       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ beta      n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ eps       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ sigma     n=109/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Z         n=109/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Strength  n=109/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ CAR       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  覆盖率差异: old_only=1 new_only=0 （均为不可交易 bar，不影响信号）
+    旧模型独有时点 2026-03-02 09:31:00: r_i=NaN r_m=NaN beta=1.0 eps=NaN sigma=NaN Z=NaN Strength=NaN CAR=NaN close=50.0 quality=VALID
+
+[对照] PM session, 参数 beta=60/20 vol=30/10, seed=2027
+  ✅ r_i       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ r_m       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ beta      n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ eps       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ sigma     n=109/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Z         n=109/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Strength  n=109/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ CAR       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  覆盖率差异: old_only=1 new_only=0 （均为不可交易 bar，不影响信号）
+    旧模型独有时点 2026-03-02 13:01:00: r_i=NaN r_m=NaN beta=1.0 eps=NaN sigma=NaN Z=NaN Strength=NaN CAR=NaN close=50.0 quality=VALID
+
+[对照] AM session, 参数 beta=90/40 vol=45/15, seed=2028
+  ✅ r_i       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ r_m       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ beta      n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ eps       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ sigma     n=104/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Z         n=104/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Strength  n=104/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ CAR       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  覆盖率差异: old_only=1 new_only=0 （均为不可交易 bar，不影响信号）
+    旧模型独有时点 2026-03-02 09:31:00: r_i=NaN r_m=NaN beta=1.0 eps=NaN sigma=NaN Z=NaN Strength=NaN CAR=NaN close=50.0 quality=VALID
+
+[对照] PM session, 参数 beta=90/40 vol=45/15, seed=2029
+  ✅ r_i       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ r_m       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ beta      n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ eps       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ sigma     n=104/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Z         n=104/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ Strength  n=104/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  ✅ CAR       n=119/119 max|Δ|=0.000e+00  max|Δ|/|x|=0.000e+00 only_new=0 only_old=0
+  覆盖率差异: old_only=1 new_only=0 （均为不可交易 bar，不影响信号）
+    旧模型独有时点 2026-03-02 13:01:00: r_i=NaN r_m=NaN beta=1.0 eps=NaN sigma=NaN Z=NaN Strength=NaN CAR=NaN close=50.0 quality=VALID
+
+
+[B] 负对照：跨午休数据（09:31-11:30 + 13:01-15:00，同一交易日）
+  ✅ 13:01 旧模型 r_i=0.00005358（=手工 log(P13:01/P11:30)=0.00005358）；新引擎是否产出该时点=False
+  → 旧冻结模型只排除跨日、不排除跨午休，故对照必须在单 session 内进行
+
+[C] 负对照：中途缺失一根（13:01-15:00 内删除 14:00）
+  ✅ 14:01 valid=False r=nan（应为 NaN/False，不把 13:59->14:01 当 1 分钟收益）
+
+=== 汇总 ===
+          n_both   max_abs   max_rel
+field                               
+CAR          119 0.000e+00 0.000e+00
+Strength     104 0.000e+00 0.000e+00
+Z            104 0.000e+00 0.000e+00
+beta         119 0.000e+00 0.000e+00
+eps          119 0.000e+00 0.000e+00
+r_i          119 0.000e+00 0.000e+00
+r_m          119 0.000e+00 0.000e+00
+sigma        104 0.000e+00 0.000e+00
+
+字段级 PASS: 32/32
+参数一致性: ✅ | 对照: ✅ | 跨session负对照: ✅ | 缺口负对照: ✅
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\engine_parity_result_v22.csv

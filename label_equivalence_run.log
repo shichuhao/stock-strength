@@ -1,0 +1,38 @@
+=== 标签引擎等价性证明（fast == reference）===
+
+[真实] 600519_dense_2015: bars=20160 区间 2015-04-01~2015-07-31
+  ✅ 600519_dense_2015 h= 5: bars= 20160 有效= 18757 NaN同构=True max|Δ|=0.000e+00
+  ✅ 600519_dense_2015 h=15: bars= 20160 有效= 17000 NaN同构=True max|Δ|=0.000e+00
+  ✅ 600519_dense_2015 h=30: bars= 20160 有效= 14430 NaN同构=True max|Δ|=0.000e+00
+  ✅ 600519_dense_2015 h=60: bars= 20160 有效=  9399 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 15573.5 ms vs 向量化 17.1 ms (×910.0)
+[真实] 601318_dense_2021: bars=19680 区间 2021-03-01~2021-06-30
+  ✅ 601318_dense_2021 h= 5: bars= 19680 有效= 18450 NaN同构=True max|Δ|=0.000e+00
+  ✅ 601318_dense_2021 h=15: bars= 19680 有效= 16810 NaN同构=True max|Δ|=0.000e+00
+  ✅ 601318_dense_2021 h=30: bars= 19680 有效= 14350 NaN同构=True max|Δ|=0.000e+00
+  ✅ 601318_dense_2021 h=60: bars= 19680 有效=  9430 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 16921.3 ms vs 向量化 18.8 ms (×900.4)
+[真实] 002499_delisted_tail: bars=30720 区间 2022-10-01~2023-04-17
+  ✅ 002499_delisted_tail h= 5: bars= 30720 有效=  5237 NaN同构=True max|Δ|=0.000e+00
+  ✅ 002499_delisted_tail h=15: bars= 30720 有效=  1940 NaN同构=True max|Δ|=0.000e+00
+  ✅ 002499_delisted_tail h=30: bars= 30720 有效=   785 NaN同构=True max|Δ|=0.000e+00
+  ✅ 002499_delisted_tail h=60: bars= 30720 有效=   191 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 3717.2 ms vs 向量化 24.5 ms (×151.9)
+[真实] 000858_frozen_params: bars=18720 区间 2019-01-01~2019-04-30
+  ✅ 000858_frozen_params h= 5: bars= 18720 有效= 17551 NaN同构=True max|Δ|=0.000e+00
+  ✅ 000858_frozen_params h=15: bars= 18720 有效= 15991 NaN同构=True max|Δ|=0.000e+00
+  ✅ 000858_frozen_params h=30: bars= 18720 有效= 13651 NaN同构=True max|Δ|=0.000e+00
+  ✅ 000858_frozen_params h=60: bars= 18720 有效=  8971 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 14379.0 ms vs 向量化 16.3 ms (×882.5)
+
+[注入异常] 600519 2015-05 基础上制造缺口/零成交/NaN价/负价
+  ✅ injected_anomalies h= 5: bars=  9560 有效=  8723 NaN同构=True max|Δ|=0.000e+00
+  ✅ injected_anomalies h=15: bars=  9560 有效=  7600 NaN同构=True max|Δ|=0.000e+00
+  ✅ injected_anomalies h=30: bars=  9560 有效=  6057 NaN同构=True max|Δ|=0.000e+00
+  ✅ injected_anomalies h=60: bars=  9560 有效=  3451 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 6550.5 ms vs 向量化 16.2 ms (×405.4)
+
+汇总: 20/20 通过，全期 max|Δ|=0.000e+00，NaN 同构=True
+加速: 参考均值 11428 ms -> 向量化 19 ms
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\label_equivalence.csv

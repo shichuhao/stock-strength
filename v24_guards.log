@@ -1,0 +1,138 @@
+
+########## E1 非 resume 拒绝启动（期望 3） ##########
+[21:42:23] === backtest_runner v2.4 stage=run ===
+[21:42:23] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:24]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:24] ❌ 输出目录已有 checkpoint/manifest 且未加 --resume：拒绝启动（--resume 续跑 / --fresh 重跑 / 换 --out）
+EXIT=3 (期望 3)
+
+########## E2 指纹不匹配拒绝续跑（期望 3） ##########
+[21:42:25] === backtest_runner v2.4 stage=run ===
+[21:42:25] 区间 2015-05-04~2015-06-12: 30 交易日 -> 6 块 (block=5, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:26]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:26] ❌ 指纹不匹配，拒绝续跑：{'block_days': (10, 5)}
+EXIT=3 (期望 3)
+
+########## E2b 快照 meta 不匹配（期望 4） ##########
+已篡改快照 meta.run_id -> deadbeefcafe
+[21:42:27] === backtest_runner v2.4 stage=run ===
+[21:42:28] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:28]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:28]   指纹核对通过，run_id=d7b4237211a8
+[21:42:28] ❌ 快照校验失败：after_block_00001.npz 与当前运行不匹配：{'run_id': ('deadbeefcafe', 'd7b4237211a8')}；请 --fresh 或换输出目录
+EXIT=4 (期望 4)
+
+########## E2c 快照缺失（期望 4） ##########
+[21:42:29] === backtest_runner v2.4 stage=run ===
+[21:42:29] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:30]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:30]   指纹核对通过，run_id=d7b4237211a8
+[21:42:30] ❌ 缺状态快照 after_block_00001.npz，无法从块 2 续跑（--fresh 或修复快照）
+EXIT=4 (期望 4)
+
+########## E3 --max-blocks 截断不 finalize（期望 0 且无 final/） ##########
+[21:42:31] === backtest_runner v2.4 stage=all ===
+[21:42:31] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:32]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:32]   新建运行 run_id=e52b752f9152
+[21:42:32]   从零开始（无前置分组状态）
+[21:42:32]   [block 1/3] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[21:42:32]     内存预算: 主进程峰值 0.30 GB (W 0.00 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.00) + workers 2×0.22(常数) + 余量 0.15 = 0.89 GB；可用 8.27 GB，上限 7.61 GB（92%）
+[21:42:40]     无数据原因：no_sampled_bar_in_block=8
+[21:42:40]     workers: 有效 52 / 无数据 8 / 异常 0 = 60；异常率 0.00%（门禁 0.5%）；耗时 8.5s；进程树峰值 RSS 0.60 GB
+[21:42:41]     完成 9.36s, 时点 480, 迁移率均值 0.7800687112451817, 累计 0.2 min
+[21:42:41]   达到 --max-blocks=1，停止
+[21:42:41] 本次跑了 1 块，总耗时 0.2 min
+[21:42:41] ⚠ 因 --max-blocks 截断，跳过 finalize（不得对部分结果出正式汇总）
+EXIT=0
+  final/ 不存在 ✓
+
+########## E4 缺块拒绝 finalize（期望 1） ##########
+[21:42:42] === backtest_runner v2.4 stage=finalize ===
+[21:42:42] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:43]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:43] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 856, in verify_integrity
+    raise RuntimeError(f"块 {b} 缺文件：{p.name}")
+RuntimeError: 块 1 缺文件：block_00001.parquet
+
+EXIT=1 (期望 1)
+
+########## E5 多余旧文件拒绝（期望 1） ##########
+[21:42:45] === backtest_runner v2.4 stage=finalize ===
+[21:42:45] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:45]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:45] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 927, in verify_integrity
+    raise RuntimeError(f"blocks/{sub} 有多余文件（旧运行残留）：{sorted(have - want)[:5]}")
+RuntimeError: blocks/ts_stats 有多余文件（旧运行残留）：['block_00099.parquet']
+
+EXIT=1 (期望 1)
+
+########## E6 ts_stats 截断但全日期仍在（期望 1） ##########
+ts_stats: 480 -> 20 行（日期仍全覆盖、slot 仅 0/1）
+[21:42:47] === backtest_runner v2.4 stage=finalize ===
+[21:42:47] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:48]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:48] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 869, in verify_integrity
+    raise RuntimeError(f"块 {b} ts_stats 行数 {len(ts)} != checkpoint n_ts {c['n_ts']}")
+RuntimeError: 块 1 ts_stats 行数 20 != checkpoint n_ts 480
+
+EXIT=1 (期望 1)
+
+########## E7 stock_beta 重复 sidx（期望 1） ##########
+stock_beta 加入 3 行重复 sidx
+[21:42:50] === backtest_runner v2.4 stage=finalize ===
+[21:42:50] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:51]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:51] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 894, in verify_integrity
+    raise RuntimeError(f"块 {b} stock_beta 存在重复 sidx")
+RuntimeError: 块 2 stock_beta 存在重复 sidx
+
+EXIT=1 (期望 1)
+
+########## E8 beta_hist run_id 不匹配（期望 1） ##########
+beta_hist run_id 篡改为 deadbeefcafe
+[21:42:52] === backtest_runner v2.4 stage=finalize ===
+[21:42:52] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:53]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:53] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 905, in verify_integrity
+    raise RuntimeError(f"块 {b} beta_hist run_id {bh_run} != {manifest['run_id']}")
+RuntimeError: 块 1 beta_hist run_id deadbeefcafe != 4100553b6b4d
+
+EXIT=1 (期望 1)
+
+ALL GUARDS PASS

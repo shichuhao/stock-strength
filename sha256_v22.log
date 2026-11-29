@@ -1,0 +1,14 @@
+file                                       sha256[:16]        size       frozen
+src/model.py                               6782a15249f08ab5   4313       ✅ 未变
+main.py                                    13f79980d060d498   3963       ✅ 未变
+src/importer.py                            7cc255e2f7148ae8   2798       ✅ 未变
+output/benchmark_minute_v2.parquet         bca519e559a8db12   26760723   ✅ 未变
+signal_engine_v2.py                        09a02d2cfec4714e   3938       
+preflight_check.py                         84e207950a229246   10681      
+preflight_check_v2.py                      09171ebca1b2543a   8850       
+preflight_delist_test.py                   367061a481c56e54   12321      
+engine_parity_test.py                      cf62168ae4f648cd   13165      
+small_sample_e2e_v21.py                    920cc6e2f84a5afa   8471       
+benchmark_builder_v22.py                   694ab19189863499   18087      
+data_entry.py                              e12d2187a6fb89bc   1410       
+backtest_spec.md                           f62a864995d3d3ed   7636       

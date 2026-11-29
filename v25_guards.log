@@ -1,0 +1,199 @@
+
+########## E1 非 resume 拒绝启动（期望 3） ##########
+[21:59:07] === backtest_runner v2.4 stage=run ===
+[21:59:07] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:08]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:08] ❌ 输出目录已有 checkpoint/manifest 且未加 --resume：拒绝启动（--resume 续跑 / --fresh 重跑 / 换 --out）
+EXIT=3 (期望 3)
+
+########## E2 指纹不匹配拒绝续跑（期望 3） ##########
+[21:59:09] === backtest_runner v2.4 stage=run ===
+[21:59:09] 区间 2015-05-04~2015-06-12: 30 交易日 -> 6 块 (block=5, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:09]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:09] ❌ 指纹不匹配，拒绝续跑：{'block_days': (10, 5)}
+EXIT=3 (期望 3)
+
+########## E2b 快照 meta 不匹配（期望 4） ##########
+已篡改快照 meta.run_id -> deadbeefcafe
+[21:59:11] === backtest_runner v2.4 stage=run ===
+[21:59:11] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:11]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:11]   指纹核对通过，run_id=8e95baf6fb1c
+[21:59:11] ❌ 快照校验失败：after_block_00001.npz 与当前运行不匹配：{'run_id': ('deadbeefcafe', '8e95baf6fb1c')}；请 --fresh 或换输出目录
+EXIT=4 (期望 4)
+
+########## E2c 快照缺失（期望 4） ##########
+[21:59:13] === backtest_runner v2.4 stage=run ===
+[21:59:13] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:13]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:13]   指纹核对通过，run_id=8e95baf6fb1c
+[21:59:13] ❌ 缺状态快照 after_block_00001.npz，无法从块 2 续跑（--fresh 或修复快照）
+EXIT=4 (期望 4)
+
+########## E3 --max-blocks 截断不 finalize（期望 0 且无 final/） ##########
+[21:59:14] === backtest_runner v2.4 stage=all ===
+[21:59:14] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:15]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:15]   新建运行 run_id=dfdc0e2d6a31
+[21:59:15]   从零开始（无前置分组状态）
+[21:59:15]   [block 1/3] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[21:59:15]     ⚠ worker RSS 缺实测文件 worker_rss.json → 本次非全量运行，暂用常数 220 MB（全量运行会被拒绝）
+[21:59:15]     内存预算: 主进程峰值 0.30 GB (W 0.00 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.00) + workers 2×0.22[常数 220 MB（缺实测文件 worker_rss.json）] + 余量 0.15 = 0.89 GB；可用 7.93 GB，上限 7.29 GB（92%）
+[21:59:23]     无数据原因：no_sampled_bar_in_block=8
+[21:59:23]     workers: 有效 52 / 无数据 8 / 异常 0 = 60；异常率 0.00%（门禁 0.5%）；耗时 8.0s；进程树峰值 RSS 0.60 GB
+[21:59:24]     完成 8.84s, 时点 480, 迁移率均值 0.7800687112451817, 累计 0.1 min
+[21:59:24]   达到 --max-blocks=1，停止
+[21:59:24] 本次跑了 1 块，总耗时 0.1 min
+[21:59:24] ⚠ 因 --max-blocks 截断，跳过 finalize（不得对部分结果出正式汇总）
+EXIT=0
+  final/ 不存在 ✓
+
+########## E4 缺块拒绝 finalize（期望 1） ##########
+[21:59:25] === backtest_runner v2.4 stage=finalize ===
+[21:59:25] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:59:25]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.5s
+[21:59:25] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1635, in main
+    finalize(outdir, log, fault=args.fault_inject)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1069, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 924, in verify_integrity
+    raise RuntimeError(f"块 {b} 缺文件：{p.name}")
+RuntimeError: 块 1 缺文件：block_00001.parquet
+
+EXIT=1 (期望 1)
+
+########## E5 多余旧文件拒绝（期望 1） ##########
+[21:59:27] === backtest_runner v2.4 stage=finalize ===
+[21:59:27] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:59:27]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:27] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1635, in main
+    finalize(outdir, log, fault=args.fault_inject)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1069, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1040, in verify_integrity
+    raise RuntimeError(f"blocks/{sub} 有多余文件（旧运行残留）：{sorted(have - want)[:5]}")
+RuntimeError: blocks/ts_stats 有多余文件（旧运行残留）：['block_00099.parquet']
+
+EXIT=1 (期望 1)
+
+########## E6 ts_stats 截断但全日期仍在（期望 1） ##########
+ts_stats: 480 -> 20 行（日期仍全覆盖、slot 仅 0/1）
+[21:59:29] === backtest_runner v2.4 stage=finalize ===
+[21:59:29] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:59:30]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:30] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1635, in main
+    finalize(outdir, log, fault=args.fault_inject)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1069, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 937, in verify_integrity
+    raise RuntimeError(f"块 {b} ts_stats 行数 {len(ts)} != checkpoint n_ts {c['n_ts']}")
+RuntimeError: 块 1 ts_stats 行数 20 != checkpoint n_ts 480
+
+EXIT=1 (期望 1)
+
+########## E7 stock_beta 重复 sidx（期望 1） ##########
+stock_beta 加入 3 行重复 sidx
+[21:59:32] === backtest_runner v2.4 stage=finalize ===
+[21:59:32] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:59:33]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:33] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1635, in main
+    finalize(outdir, log, fault=args.fault_inject)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1069, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 962, in verify_integrity
+    raise RuntimeError(f"块 {b} stock_beta 存在重复 sidx")
+RuntimeError: 块 2 stock_beta 存在重复 sidx
+
+EXIT=1 (期望 1)
+
+########## E8 beta_hist run_id 不匹配（期望 1） ##########
+beta_hist run_id 篡改为 deadbeefcafe
+[21:59:34] === backtest_runner v2.4 stage=finalize ===
+[21:59:34] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:59:35]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.6s
+[21:59:35] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1635, in main
+    finalize(outdir, log, fault=args.fault_inject)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1069, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 995, in verify_integrity
+    raise RuntimeError(f"块 {b} beta_hist run_id {bh_run} != {manifest['run_id']}")
+RuntimeError: 块 1 beta_hist run_id deadbeefcafe != 9f248cbc89eb
+
+EXIT=1 (期望 1)
+
+########## E9 全量运行缺 worker RSS 实测 -> 拒绝（fail-closed，期望 1） ##########
+[21:59:36] === backtest_runner v2.4 stage=run ===
+[21:59:36] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:37]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[21:59:37]   新建运行 run_id=afe29571fb55
+[21:59:37]   从零开始（无前置分组状态）
+[21:59:37]   [block 1/3] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[21:59:37]   ❌ block 0 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1755, in main
+    stats, last_bucket, mig, diag = run_block(
+                                    ~~~~~~~~~^
+        bi, bd, win_los_ns, universe, bench_ts, bench_ew, args.ic_step_min,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        args.workers, outdir, prev_buckets, seen, run_id, log,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        strict_mem=(args.allow_full_run or len(sel) > UNGUARDED_DAYS))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 765, in run_block
+    mem = _mem_guard(n_samp, n_stk, workers, log, outdir, strict=strict_mem)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 581, in _mem_guard
+    b = mem_budget(n_samp, n_stk, workers, avail, outdir, strict=strict, log=log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 566, in mem_budget
+    w_rss, w_src = _worker_rss_est(outdir, workers, strict, log)
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 547, in _worker_rss_est
+    raise RuntimeError(
+    ...<2 lines>...
+        f"请先用同一 --out 与同一 --workers 跑 `--stage memtest`")
+RuntimeError: worker RSS 实测不可用：缺实测文件 worker_rss.json。全量运行不允许回退到常数估算（常数 220 MB，实测约 282 MB，回退会低估内存）。
+请先用同一 --out 与同一 --workers 跑 `--stage memtest`
+
+EXIT=1 (期望 1)
+
+########## E10 memtest 实测后同配置放行（期望 0） ##########
+[21:59:38] === backtest_runner v2.4 stage=memtest ===
+[21:59:38] 区间 2010-10-08~2026-10-23: 3898 交易日 -> 390 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:38]   规模 480×60×9 float32；起始 RSS 0.18 GB / 可用 7.82 GB
+[21:59:39]   A) 仅 W 分配后 RSS 0.18 GB；_block_stats 1.0s；主进程峰值 0.23 GB
+[21:59:49]   worker RSS 实测：60 只 / 2 进程，进程树峰值 0.81 GB，主进程基线 0.23 GB → 单 worker ≈ 290 MB（耗时 10.4s）
+[21:59:49]   预算（与正式护栏同一函数）：主进程 0.30 GB（实测 0.23，比值 0.75）+ 2×290MB + 余量 0.15 = 1.03 GB；上限 7.19 GB（92% of 7.82）
+[21:59:49]   需可用内存 ≥ 1.12 GB → ✅ 可运行
+memtest EXIT=0
+实测 workers=2, per_worker=290 MB
+[21:59:50] === backtest_runner v2.4 stage=run ===
+[21:59:51] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:59:51]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.5s
+[21:59:51]   指纹核对通过，run_id=afe29571fb55
+[21:59:51]   从零开始（无前置分组状态）
+[21:59:51]   [block 1/3] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[21:59:51]     内存预算: 主进程峰值 0.30 GB (W 0.00 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.00) + workers 2×0.29[memtest 实测 290 MB（2 worker，0.0 h 前）] + 余量 0.15 = 1.03 GB；可用 7.53 GB，上限 6.93 GB（92%）
+[22:00:00]     无数据原因：no_sampled_bar_in_block=8
+[22:00:00]     workers: 有效 52 / 无数据 8 / 异常 0 = 60；异常率 0.00%（门禁 0.5%）；耗时 8.3s；进程树峰值 RSS 0.60 GB
+[22:00:01]     完成 9.2s, 时点 480, 迁移率均值 0.7800687112451817, 累计 0.2 min
+[22:00:01]   [block 2/3] 2015-05-18~2015-05-29 (10d) 预热档位 (1, 3, 8, 0)
+[22:00:01]     内存预算: 主进程峰值 0.30 GB (W 0.00 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.00) + workers 2×0.29[memtest 实测 290 MB（2 worker，0.0 h 前）] + 余量 0.15 = 1.03 GB；可用 7.42 GB，上限 6.83 GB（92%）
+[22:00:11]     无数据原因：no_sampled_bar_in_block=6
+[22:00:11]     workers: 有效 54 / 无数据 6 / 异常 0 = 60；异常率 0.00%（门禁 0.5%）；耗时 10.0s；进程树峰值 RSS 0.61 GB
+[22:00:11]     完成 10.1s, 时点 480, 迁移率均值 0.8305515206082434, 累计 0.3 min
+[22:00:11]   [block 3/3] 2015-06-01~2015-06-12 (10d) 预热档位 (1, 3, 8, 0)
+[22:00:11]     内存预算: 主进程峰值 0.30 GB (W 0.00 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.00) + workers 2×0.29[memtest 实测 290 MB（2 worker，0.0 h 前）] + 余量 0.15 = 1.03 GB；可用 7.64 GB，上限 7.03 GB（92%）

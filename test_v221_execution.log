@@ -1,0 +1,17 @@
+=== V2.2.1 测试执行日志 ===
+UTC 2026-11-24 23:16:00
+Python:
+C:\Users\hh\.workbuddy\binaries\python\envs\default\Scripts\python.exe
+python 3.13.14 pyarrow 25.0.1 pandas 3.0.5
+被测文件 sha256:
+694ab191898634993845fcca77c476053730ef28a59a7f9a9f4ec500aa7d0678 *benchmark_builder_v22.py
+4a49c0bd150db383155eb477dbb71daeef39ecf321a68004ec88fd7fce5d7dac *test_benchmark_v22.py
+--- 执行 test_benchmark_v22.py ---
+✅ T10 乱序+非相邻重复 -> 排序去重保留最后一笔 | ts=['10:00', '10:01', '10:02'] close=[100.0, 103.0, 102.0] dup=1 严格递增=True
+✅ T11 同一时间戳连续三次 -> 只留最后一笔 | ts=['10:00', '10:01'] close=[100.0, 103.0] dup=2
+✅ T12 重复记录三数组同源 | close=[100.0, 103.0] vol=[222.0, 333.0] r=0.029559
+✅ T13 真实 process_stock() 汇总落位正确 | 10:01 r=0.029559(期望0.029559) 10:02 r=-0.009756 dup=1 valid=2
+✅ T14 真实 process_stock() 双源合并去重不重复计入 | 源行=4 去重后=3 10:01 r=0.019803(GAP=102) cnt=1
+
+RESULT: 5 passed, 0 failed
+EXIT=0

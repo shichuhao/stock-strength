@@ -1,0 +1,37 @@
+runner sha256 = 14f1d6ee71c52770
+=== 1) worker 永久 sleep → 有界退出 ===
+  ✅ 01 worker 永久卡死: exit=1, 11.6s（限 60s）, 命中=True
+  ✅ 01b 无遗留 worker: 残留 []
+=== 2) worker os._exit() → 有界退出 ===
+  ✅ 02 worker os._exit: exit=1, 2.9s（限 60s）, 命中提示=False
+  ✅ 02b 无遗留 worker: 残留 []
+=== 3) 部分结果已返回后再卡死 → 不得误判完成 ===
+  ✅ 03 部分结果后卡死: exit=1, 收到 已收到 5/6
+=== 4) 超时后 resume → 从最后连续完成块恢复 ===
+  ✅ 04 超时后 resume: exit=0, checkpoint=3 块
+=== 5/6) Beta 年度总和 / 平方和与直接浮点聚合一致 ===
+  ✅ 05 Beta 年度总和精度: ystats_sum=-0.444444334000 直接=-0.444444334000 |Δ|=0.00e+00
+  ✅ 06 Beta 年度平方和精度: ystats_sumsq=7.122389357742 直接=7.122389357742 |Δ|=0.00e+00; mean=-0.111111083 std=1.329756243
+=== 7/8) 跨年 block 与块级 seen 映射 ===
+  ✅ 07 跨年 block 合法通过: exit=0; 完整性通过
+  ✅ 08 块级映射缺失被拒: exit=1, 命中=True
+=== 9/10) _final_tmp 身份不符 / 无身份标记 ===
+  ✅ 09/10 _final_tmp tmp_wrong: exit=1, 目录保留=True, 命中身份=True
+  ✅ 09/10 _final_tmp tmp_nometa: exit=1, 目录保留=True, 命中身份=True
+
+================ 结论 ================
+runner sha256 = 14f1d6ee71c52770
+  PASS 01 worker 永久卡死               exit=1, 11.6s（限 60s）, 命中=True
+  PASS 01b 无遗留 worker               残留 []
+  PASS 02 worker os._exit           exit=1, 2.9s（限 60s）, 命中提示=False
+  PASS 02b 无遗留 worker               残留 []
+  PASS 03 部分结果后卡死                   exit=1, 收到 已收到 5/6
+  PASS 04 超时后 resume                exit=0, checkpoint=3 块
+  PASS 05 Beta 年度总和精度               ystats_sum=-0.444444334000 直接=-0.444444334000 |Δ|=0.00e+00
+  PASS 06 Beta 年度平方和精度              ystats_sumsq=7.122389357742 直接=7.122389357742 |Δ|=0.00e+00; mean=-0.111111083 std=1.329756
+  PASS 07 跨年 block 合法通过             exit=0; 完整性通过
+  PASS 08 块级映射缺失被拒                  exit=1, 命中=True
+  PASS 09/10 _final_tmp tmp_wrong   exit=1, 目录保留=True, 命中身份=True
+  PASS 09/10 _final_tmp tmp_nometa  exit=1, 目录保留=True, 命中身份=True
+
+ALL V2.7 TESTS PASS（12/12）

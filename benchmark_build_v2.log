@@ -1,0 +1,18 @@
+[calendar] HF 3849 days + gap 49 days = 3898
+[universe] SH 2423 + SZ 3045 = 5468, D=258, days=3898
+[suspension] classified stock-days=91645
+[process] 5468 stocks ...
+  500/5468 | valid=412,426,364 zero=29,637,728 boundary=3,595,669 | 129s
+  1000/5468 | valid=782,531,735 zero=56,218,314 boundary=6,823,847 | 239s
+  1500/5468 | valid=1,022,322,858 zero=68,401,304 boundary=8,916,265 | 314s
+  2000/5468 | valid=1,217,826,826 zero=82,021,841 boundary=10,653,297 | 379s
+  2500/5468 | valid=1,383,008,965 zero=98,584,233 boundary=12,131,495 | 447s
+  3000/5468 | valid=1,719,574,433 zero=131,642,444 boundary=15,085,744 | 544s
+  3500/5468 | valid=2,128,805,575 zero=167,777,827 boundary=18,674,469 | 674s
+  4000/5468 | valid=2,441,781,945 zero=192,844,876 boundary=21,426,291 | 757s
+  4500/5468 | valid=2,803,703,233 zero=226,562,351 boundary=24,597,570 | 870s
+  5000/5468 | valid=3,024,989,911 zero=237,095,347 boundary=26,525,650 | 945s
+  5468/5468 | valid=3,124,587,285 zero=241,174,503 boundary=27,394,666 | 990s
+[continuity] blocked pairs: cross_session=14,467,532 non_consecutive=99 duplicate=0
+[write] D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\benchmark_minute_v2.parquet rows=935,520 size=26.8MB
+[stats] valid=3,124,587,285 zero=241,174,503 boundary=27,394,666 ew_nonnull=919,452 coverage_mean=0.9077 elapsed=995s

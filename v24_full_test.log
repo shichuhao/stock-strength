@@ -1,0 +1,300 @@
+
+########## E0 memtest 默认规模实测（判据依当时可用内存） ##########
+[21:31:51] === backtest_runner v2.4 stage=memtest ===
+[21:31:51] 区间 2010-10-08~2026-10-23: 3898 交易日 -> 65 块 (block=60, pad=40, ic_step=5, stocks=5468, workers=4)
+[21:31:52]   规模 2880×5468×9 float32；起始 RSS 0.18 GB / 可用 4.81 GB
+[21:32:33]   A) 仅 W 分配后 RSS 0.75 GB；_block_stats 37.6s；主进程峰值 1.31 GB
+[21:33:09]   worker RSS 实测：240 只 / 4 进程，进程树峰值 1.37 GB，主进程基线 0.24 GB → 单 worker ≈ 282 MB（耗时 36.6s）
+[21:33:09]   预算（与正式护栏同一函数）：主进程 1.38 GB（实测 1.31，比值 0.95）+ 4×282MB + 余量 0.60 = 3.11 GB；上限 4.42 GB（92% of 4.81）
+[21:33:09]   需可用内存 ≥ 3.38 GB → ✅ 可运行
+EXIT=0（此处的 0/1 是当时可用内存的判定，不参与套件成败）
+
+########## E0b memguard（只跑护栏判定） ##########
+[21:33:10] === backtest_runner v2.4 stage=memguard ===
+[21:33:11] 区间 2010-10-08~2026-10-23: 3898 交易日 -> 65 块 (block=60, pad=40, ic_step=5, stocks=5468, workers=4)
+[21:33:11]   memguard: 截面 2880×5468，workers=4
+[21:33:11]     内存预算: 主进程峰值 1.38 GB (W 0.57 + 分数秩 0.31 + 标签秩 0.06 + 分块临时 0.12) + workers 4×0.28(memtest实测) + 余量 0.60 = 3.11 GB；可用 5.91 GB，上限 5.44 GB（92%）
+[21:33:11] ✅ 护栏通过（需可用 ≥3.38 GB）
+EXIT=0
+
+########## E0c 两处 min_avail 必须一致 ##########
+memtest.min_avail_required = 3.3821 GB
+memguard.min_avail_required = 3.3821 GB
+need: memtest 3.1116 / memguard 3.1116 GB
+worker_rss: memtest 282 MB / memguard 282 MB
+一致
+EXIT=0 (期望 0)
+
+########## B 标签等价性 ##########
+=== 标签引擎等价性证明（fast == reference）===
+
+[真实] 600519_dense_2015: bars=20160 区间 2015-04-01~2015-07-31
+  ✅ 600519_dense_2015 h= 5: bars= 20160 有效= 18757 NaN同构=True max|Δ|=0.000e+00
+  ✅ 600519_dense_2015 h=15: bars= 20160 有效= 17000 NaN同构=True max|Δ|=0.000e+00
+  ✅ 600519_dense_2015 h=30: bars= 20160 有效= 14430 NaN同构=True max|Δ|=0.000e+00
+  ✅ 600519_dense_2015 h=60: bars= 20160 有效=  9399 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 17190.2 ms vs 向量化 20.1 ms (×854.2)
+[真实] 601318_dense_2021: bars=19680 区间 2021-03-01~2021-06-30
+  ✅ 601318_dense_2021 h= 5: bars= 19680 有效= 18450 NaN同构=True max|Δ|=0.000e+00
+  ✅ 601318_dense_2021 h=15: bars= 19680 有效= 16810 NaN同构=True max|Δ|=0.000e+00
+  ✅ 601318_dense_2021 h=30: bars= 19680 有效= 14350 NaN同构=True max|Δ|=0.000e+00
+  ✅ 601318_dense_2021 h=60: bars= 19680 有效=  9430 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 17448.1 ms vs 向量化 20.7 ms (×843.8)
+[真实] 002499_delisted_tail: bars=30720 区间 2022-10-01~2023-04-17
+  ✅ 002499_delisted_tail h= 5: bars= 30720 有效=  5237 NaN同构=True max|Δ|=0.000e+00
+  ✅ 002499_delisted_tail h=15: bars= 30720 有效=  1940 NaN同构=True max|Δ|=0.000e+00
+  ✅ 002499_delisted_tail h=30: bars= 30720 有效=   785 NaN同构=True max|Δ|=0.000e+00
+  ✅ 002499_delisted_tail h=60: bars= 30720 有效=   191 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 4314.7 ms vs 向量化 30.8 ms (×140.1)
+[真实] 000858_frozen_params: bars=18720 区间 2019-01-01~2019-04-30
+  ✅ 000858_frozen_params h= 5: bars= 18720 有效= 17551 NaN同构=True max|Δ|=0.000e+00
+  ✅ 000858_frozen_params h=15: bars= 18720 有效= 15991 NaN同构=True max|Δ|=0.000e+00
+  ✅ 000858_frozen_params h=30: bars= 18720 有效= 13651 NaN同构=True max|Δ|=0.000e+00
+  ✅ 000858_frozen_params h=60: bars= 18720 有效=  8971 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 15558.3 ms vs 向量化 17.4 ms (×894.1)
+
+[注入异常] 600519 2015-05 基础上制造缺口/零成交/NaN价/负价
+  ✅ injected_anomalies h= 5: bars=  9560 有效=  8723 NaN同构=True max|Δ|=0.000e+00
+  ✅ injected_anomalies h=15: bars=  9560 有效=  7600 NaN同构=True max|Δ|=0.000e+00
+  ✅ injected_anomalies h=30: bars=  9560 有效=  6057 NaN同构=True max|Δ|=0.000e+00
+  ✅ injected_anomalies h=60: bars=  9560 有效=  3451 NaN同构=True max|Δ|=0.000e+00
+     速度: 参考 7157.1 ms vs 向量化 14.9 ms (×479.0)
+
+汇总: 20/20 通过，全期 max|Δ|=0.000e+00，NaN 同构=True
+加速: 参考均值 12334 ms -> 向量化 21 ms
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\label_equivalence.csv
+EXIT=0
+
+########## C 预热四档+退档压测 ##########
+[21:34:17] === backtest_runner v2.4 stage=verify ===
+[21:34:17] 区间 2010-10-08~2026-10-23: 3898 交易日 -> 65 块 (block=60, pad=40, ic_step=5, stocks=5468, workers=4)
+[21:34:18]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:34:18]   预热档位验证（四档 vs 全历史；起点由完整日历构造）
+[21:34:18]     ⚠ 40 只候选薄股在 1× pad 内均 >= 2522 有效分钟，未能压到退档路径
+[21:34:18]     样本：薄股 0 只 + 随机 12 只
+[21:34:18]     四档起点（pad 倍数 (1, 3, 8, 0)）：2018-08-08, 2018-04-13, 2017-06-20, 2010-10-08
+[21:35:36]   ✅ 预热验证：48/48 行通过；明细 -> output\v24_verify\state\verify_warmup.parquet
+[21:35:36]   退档路径压测（第 1 档故意压到 3 个交易日）
+[21:35:40]     ✅ 600519: 第1档有效 714 < 2522 → 退到第 3 档（7140）；与全历史 max|Δ| 1.05e-12
+[21:35:44]     ✅ 601318: 第1档有效 714 < 2522 → 退到第 3 档（7140）；与全历史 max|Δ| 8.28e-13
+[21:35:48]     ✅ 000858: 第1档有效 714 < 2522 → 退到第 3 档（7140）；与全历史 max|Δ| 1.57e-12
+[21:35:48]   ✅ 退档压测：3/3 通过
+EXIT=0
+
+########## D 四块端到端冒烟（默认 4 worker） ##########
+[21:35:49] === backtest_runner v2.4 stage=all ===
+[21:35:49] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:35:49]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:35:50]   新建运行 run_id=4100553b6b4d
+[21:35:50]   从零开始（无前置分组状态）
+[21:35:50]   [block 1/4] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[21:35:50]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22(常数) + 余量 0.15 = 1.35 GB；可用 6.52 GB，上限 6.00 GB（92%）
+[21:36:26]     无数据原因：no_sampled_bar_in_block=43, signals_empty=6
+[21:36:26]     workers: 有效 351 / 无数据 49 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 36.1s；进程树峰值 RSS 1.09 GB
+[21:36:27]     完成 37.53s, 时点 480, 迁移率均值 0.7999035434552383, 累计 0.6 min
+[21:36:27]   [block 2/4] 2015-05-18~2015-05-29 (10d) 预热档位 (1, 3, 8, 0)
+[21:36:27]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22(常数) + 余量 0.15 = 1.35 GB；可用 7.23 GB，上限 6.65 GB（92%）
+[21:37:02]     无数据原因：no_sampled_bar_in_block=45, signals_empty=6
+[21:37:02]     workers: 有效 349 / 无数据 51 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 35.2s；进程树峰值 RSS 1.16 GB
+[21:37:03]     完成 35.56s, 时点 480, 迁移率均值 0.8056707344822607, 累计 1.2 min
+[21:37:03]   [block 3/4] 2015-06-01~2015-06-12 (10d) 预热档位 (1, 3, 8, 0)
+[21:37:03]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22(常数) + 余量 0.15 = 1.35 GB；可用 6.83 GB，上限 6.28 GB（92%）
+[21:37:37]     无数据原因：no_finite_beta_in_block=47, signals_empty=6, no_sampled_bar_in_block=5
+[21:37:37]     workers: 有效 342 / 无数据 58 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 34.6s；进程树峰值 RSS 1.10 GB
+[21:37:38]     完成 34.95s, 时点 480, 迁移率均值 0.8041195813095502, 累计 1.8 min
+[21:37:38]   [block 4/4] 2015-06-15~2015-06-26 (9d) 预热档位 (1, 3, 8, 0)
+[21:37:38]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22(常数) + 余量 0.15 = 1.35 GB；可用 7.17 GB，上限 6.60 GB（92%）
+[21:38:12]     无数据原因：no_finite_beta_in_block=63, signals_empty=7, no_sampled_bar_in_block=4
+[21:38:12]     workers: 有效 326 / 无数据 74 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 34.2s；进程树峰值 RSS 1.12 GB
+[21:38:12]     完成 34.57s, 时点 432, 迁移率均值 0.7967203832191065, 累计 2.4 min
+[21:38:12] 本次跑了 4 块，总耗时 2.4 min
+[21:38:12]   完整性校验通过：4 块、39 交易日、1872 行，三类文件全部实读、网格与 run_id 一致、无缺无重无残留
+[21:38:12]   写出 output\v24_smoke\_final_tmp\summary.md
+[21:38:12]   final/ 已原子替换（6 个文件）
+[21:38:12]   各块进程树峰值 RSS：max 1.16 GB，median 1.11 GB
+EXIT=0
+
+########## D1 断点回滚 A/B（顶层单跑，避免三层嵌套被回收） ##########
+=== A: 干净连续 3 块 + finalize ===
+   [21:44:00] 本次跑了 3 块，总耗时 0.9 min
+   [21:44:03]   各块进程树峰值 RSS：max 1.11 GB，median 1.08 GB
+   A checkpoint 行数 = 3
+=== B: 跑 2 块后破坏 block1，再续跑 ===
+   [21:44:41] 本次跑了 2 块，总耗时 0.6 min
+   B: 保留 after_block_00001.npz（超前快照），checkpoint 截到 1 行
+   [21:45:17] 本次跑了 2 块，总耗时 0.6 min
+   [21:45:19]   各块进程树峰值 RSS：max 1.09 GB，median 1.07 GB
+
+=== 块级逐字段 ===
+  ✅ block0 ts_stats    max|Δ|=0.000e+00
+  ✅ block0 stock_beta  max|Δ|=0.000e+00
+  ✅ block1 ts_stats    max|Δ|=0.000e+00
+  ✅ block1 stock_beta  max|Δ|=0.000e+00
+  ✅ block2 ts_stats    max|Δ|=0.000e+00
+  ✅ block2 stock_beta  max|Δ|=0.000e+00
+
+=== beta_hist（hist / ystats / years / edges）===
+  ✅ block0 beta_hist  max|Δ|=0.000e+00 (run_id A=ce8fefb78530 B=0ab617c3ca9b，按设计不同)
+  ✅ block1 beta_hist  max|Δ|=0.000e+00 (run_id A=ce8fefb78530 B=0ab617c3ca9b，按设计不同)
+  ✅ block2 beta_hist  max|Δ|=0.000e+00 (run_id A=ce8fefb78530 B=0ab617c3ca9b，按设计不同)
+
+=== seen.npz（years / flags）===
+  ✅ seen.npz  years 一致=True flags 一致=True shape=(3, 200)
+
+=== final 汇总 ===
+  ✅ ic_daily.csv               max|Δ|=0.000e+00
+  ✅ group_returns_daily.csv    max|Δ|=0.000e+00
+  ✅ beta_diagnostics.csv       max|Δ|=0.000e+00
+
+RESULT: PASS
+
+########## E 防呆门 E1–E8（顶层单跑） ##########
+
+########## E1 非 resume 拒绝启动（期望 3） ##########
+[21:42:23] === backtest_runner v2.4 stage=run ===
+[21:42:23] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:24]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:24] ❌ 输出目录已有 checkpoint/manifest 且未加 --resume：拒绝启动（--resume 续跑 / --fresh 重跑 / 换 --out）
+EXIT=3 (期望 3)
+
+########## E2 指纹不匹配拒绝续跑（期望 3） ##########
+[21:42:25] === backtest_runner v2.4 stage=run ===
+[21:42:25] 区间 2015-05-04~2015-06-12: 30 交易日 -> 6 块 (block=5, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:26]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:26] ❌ 指纹不匹配，拒绝续跑：{'block_days': (10, 5)}
+EXIT=3 (期望 3)
+
+########## E2b 快照 meta 不匹配（期望 4） ##########
+已篡改快照 meta.run_id -> deadbeefcafe
+[21:42:27] === backtest_runner v2.4 stage=run ===
+[21:42:28] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:28]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:28]   指纹核对通过，run_id=d7b4237211a8
+[21:42:28] ❌ 快照校验失败：after_block_00001.npz 与当前运行不匹配：{'run_id': ('deadbeefcafe', 'd7b4237211a8')}；请 --fresh 或换输出目录
+EXIT=4 (期望 4)
+
+########## E2c 快照缺失（期望 4） ##########
+[21:42:29] === backtest_runner v2.4 stage=run ===
+[21:42:29] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:30]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:30]   指纹核对通过，run_id=d7b4237211a8
+[21:42:30] ❌ 缺状态快照 after_block_00001.npz，无法从块 2 续跑（--fresh 或修复快照）
+EXIT=4 (期望 4)
+
+########## E3 --max-blocks 截断不 finalize（期望 0 且无 final/） ##########
+[21:42:31] === backtest_runner v2.4 stage=all ===
+[21:42:31] 区间 2015-05-04~2015-06-12: 30 交易日 -> 3 块 (block=10, pad=40, ic_step=5, stocks=60, workers=2)
+[21:42:32]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:32]   新建运行 run_id=e52b752f9152
+[21:42:32]   从零开始（无前置分组状态）
+[21:42:32]   [block 1/3] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[21:42:32]     内存预算: 主进程峰值 0.30 GB (W 0.00 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.00) + workers 2×0.22(常数) + 余量 0.15 = 0.89 GB；可用 8.27 GB，上限 7.61 GB（92%）
+[21:42:40]     无数据原因：no_sampled_bar_in_block=8
+[21:42:40]     workers: 有效 52 / 无数据 8 / 异常 0 = 60；异常率 0.00%（门禁 0.5%）；耗时 8.5s；进程树峰值 RSS 0.60 GB
+[21:42:41]     完成 9.36s, 时点 480, 迁移率均值 0.7800687112451817, 累计 0.2 min
+[21:42:41]   达到 --max-blocks=1，停止
+[21:42:41] 本次跑了 1 块，总耗时 0.2 min
+[21:42:41] ⚠ 因 --max-blocks 截断，跳过 finalize（不得对部分结果出正式汇总）
+EXIT=0
+  final/ 不存在 ✓
+
+########## E4 缺块拒绝 finalize（期望 1） ##########
+[21:42:42] === backtest_runner v2.4 stage=finalize ===
+[21:42:42] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:43]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:43] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 856, in verify_integrity
+    raise RuntimeError(f"块 {b} 缺文件：{p.name}")
+RuntimeError: 块 1 缺文件：block_00001.parquet
+
+EXIT=1 (期望 1)
+
+########## E5 多余旧文件拒绝（期望 1） ##########
+[21:42:45] === backtest_runner v2.4 stage=finalize ===
+[21:42:45] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:45]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.5s
+[21:42:45] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 927, in verify_integrity
+    raise RuntimeError(f"blocks/{sub} 有多余文件（旧运行残留）：{sorted(have - want)[:5]}")
+RuntimeError: blocks/ts_stats 有多余文件（旧运行残留）：['block_00099.parquet']
+
+EXIT=1 (期望 1)
+
+########## E6 ts_stats 截断但全日期仍在（期望 1） ##########
+ts_stats: 480 -> 20 行（日期仍全覆盖、slot 仅 0/1）
+[21:42:47] === backtest_runner v2.4 stage=finalize ===
+[21:42:47] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:48]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:48] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 869, in verify_integrity
+    raise RuntimeError(f"块 {b} ts_stats 行数 {len(ts)} != checkpoint n_ts {c['n_ts']}")
+RuntimeError: 块 1 ts_stats 行数 20 != checkpoint n_ts 480
+
+EXIT=1 (期望 1)
+
+########## E7 stock_beta 重复 sidx（期望 1） ##########
+stock_beta 加入 3 行重复 sidx
+[21:42:50] === backtest_runner v2.4 stage=finalize ===
+[21:42:50] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:51]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:51] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 894, in verify_integrity
+    raise RuntimeError(f"块 {b} stock_beta 存在重复 sidx")
+RuntimeError: 块 2 stock_beta 存在重复 sidx
+
+EXIT=1 (期望 1)
+
+########## E8 beta_hist run_id 不匹配（期望 1） ##########
+beta_hist run_id 篡改为 deadbeefcafe
+[21:42:52] === backtest_runner v2.4 stage=finalize ===
+[21:42:52] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[21:42:53]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，耗时 0.4s
+[21:42:53] ❌ finalize 失败
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 1489, in main
+    finalize(outdir, log)
+    ~~~~~~~~^^^^^^^^^^^^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 940, in finalize
+    ck = verify_integrity(outdir, manifest, log)
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\backtest_runner.py", line 905, in verify_integrity
+    raise RuntimeError(f"块 {b} beta_hist run_id {bh_run} != {manifest['run_id']}")
+RuntimeError: 块 1 beta_hist run_id deadbeefcafe != 4100553b6b4d
+
+EXIT=1 (期望 1)
+
+ALL GUARDS PASS
+
+==================== 汇总 ====================
+E0  memtest/memguard 同源一致：PASS（min_avail 两边均 3.3821 GB）
+B   标签等价性：PASS（20/20, max|Δ|=0）
+C   预热四档+退档压测：PASS（48/48, 714→7140）
+D   四块端到端冒烟：PASS（4 块 / 39 日 / 0 异常 / final 原子替换）
+D1  断点回滚 A/B：PASS（ts_stats/stock_beta/beta_hist/seen/final 全 0.000e+00）
+E   防呆门 E1–E8：PASS（3/3/4/4/0/1/1/1/1/1 全部符合预期）
+
+说明：D1 与 E 组因「bash → python → python → 进程池」三层嵌套会被本环境Job Object 静默回收（日志在 D1 头处截断），故改为顶层单跑后拼接。

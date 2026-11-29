@@ -1,0 +1,91 @@
+=== 第三阶段 Preflight V2.1 完整测试日志 ===
+UTC 2026-11-25 00:07:19
+C:\Users\hh\.workbuddy\binaries\python\envs\default\Scripts\python.exe
+python 3.13.14 pyarrow 25.0.1 pandas 3.0.5
+
+=== 被测文件 SHA256 ===
+09a02d2cfec4714ec373702e3da8c5565ea3ef3ad904c2832e5c1bbda4b3fba4 *signal_engine_v2.py
+e12d2187a6fb89bc3ad6e839caf8985777e71029cd60faeecf42efdb296b06f8 *data_entry.py
+8222a2391c1e59e74e25137ef857345b8d1572196935e2f509ab6927fd63fa06 *preflight_check_v2.py
+2c136d37c79c858892a495dda7d87aa0e727e14f0b0acfa172643e26d6d90976 *preflight_delist_test.py
+7c7fde9205836e832ba13c56b38f81f5f0b79916f70c326d9f4e30d8957c2fed *engine_parity_test.py
+080e7c00a183d83cdba5e2c0375722e04491daf3c3ba73895e6b2063300ccc66 *small_sample_e2e_v21.py
+736c10e866b772ede030c823f65cda50a6b87836214ad398f31c576f4e63cea5 *backtest_spec.md
+
+=== preflight_check_v2 ===
+=== 第三阶段执行前检查 V2（真实引擎路径）===
+
+✅ P1 真实引擎 Strength/beta/eps/CAR 因果性 | 比较 238 时点 × 5 列；各列最大差={'beta': '0.0e+00', 'eps': '0.0e+00', 'Z': '0.0e+00', 'Strength': '0.0e+00', 'CAR': '0.0e+00'}
+✅ P2 真实引擎 beta 无前视（含基准扰动） | 比较 238 时点；未来 ew×5 后历史 beta 不变
+✅ P3 标签起点 t+1（真实引擎对齐） | 10:00 5m=-0.000672
+✅ P4 标签分钟连续 + 不跨午休 | 11:29 5m=nan
+✅ P5 标签不跨日/末段不足 | 末根 30m=nan
+✅ P6 窗口内零成交不进入标签 | 10:01 vol=0 → 10:00 5m=nan
+✅ P6b 标签使用逐时点 beta_t | 后半段 beta=2 手工=0.00068389 函数=0.00068389
+✅ P7 真实退市代理日边界（D 状态） | D 状态 261 只；proxy last 最晚 2026-06-09 09:30:00；规则：t > proxy 不产生信号/标签（引擎输入截断实现）
+✅ P8 独立信号/标签时间戳配对 | 信号 476 标签 480 交集 476 (标签覆盖全部有效bar, 信号需 warmup 后才有 -> 子集关系)
+✅ P8b 真实基准对齐 | 1200 行单调；16 NaN 全 low_coverage
+
+RESULT: 10 passed, 0 failed -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\preflight_report_v2.csv
+EXIT=0
+
+=== preflight_delist_test ===
+=== P7 退市代理日端到端过滤测试 ===
+
+[样本] 002499 SZ listing=2010-11-09 proxy=2023-04-17 (来源 last_timestamp, 非官方退市日)
+[入口] 输入 181 根 -> 过滤后 121 根；代理日后丢弃 60 根；is_official=False
+✅ P7a 入口截断代理日后数据
+✅ P7b 信号不越过代理日 (信号 119 条, 最晚 2023-04-17 15:00:00)
+✅ P7c 标签不越过代理日 (标签 121 条, 最晚 2023-04-17 15:00:00)
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\preflight_delist_result.csv
+EXIT=0
+
+=== engine_parity_test ===
+=== 新旧引擎干净数据数学对照 ===
+
+对齐分钟数: 90 (new=90, old=90)
+  ✅ r_i       : n=  89 max|Δ|=0.000e+00
+  ✅ r_m       : n=  89 max|Δ|=2.473e-16
+  ✅ beta      : n=  90 max|Δ|=1.285e-03
+  ✅ eps       : n=  89 max|Δ|=1.768e-06
+  ✅ sigma     : n=  69 max|Δ|=1.398e-05
+  ✅ Z         : n=  69 max|Δ|=2.677e-02
+  ✅ Strength  : n=  69 max|Δ|=4.492e-03
+  ✅ CAR       : n=  89 max|Δ|=3.747e-04
+  伪价格还原 r_m vs ew_return: n=89 max|Δ|=2.473e-16
+  ✅ 伪价格还原 r_m == ew_return (max误差检查)
+
+  ✅ 缺口后首根不计算跨分钟收益 (idx=60, valid=False)
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\engine_parity_result.csv
+EXIT=0
+
+=== small_sample_e2e_v21 ===
+[bench] rows=2160 unique_ts=2160 dup_removed=0 nan_ew=28
+[ok] 600519: sig=2132 merged=2132 valid5=2033 | 手工=0.00412281 函数=0.00412281 beta_t=1.0000
+[ok] 601318: sig=2132 merged=2132 valid5=2033 | 手工=0.00264277 函数=0.00264277 beta_t=1.0000
+[ok] 000858: sig=2132 merged=2132 valid5=2033 | 手工=0.00421756 函数=0.00421756 beta_t=1.0000
+[ok] 002557: sig=2127 merged=2127 valid5=2028 | 手工=0.00480284 函数=0.00480284 beta_t=1.0000
+
+[手工对账 - 独立 timestamp 查询]
+  ✅ 600519: 手工=0.00412281 函数=0.00412281 beta_t=1.0000
+      市场收益(独立查询)=mkt5=[0.000652, -0.0018643, -0.0013238, 9.08e-05, 0.0007384] @ ts=2026-08-10 09:32:00
+  ✅ 601318: 手工=0.00264277 函数=0.00264277 beta_t=1.0000
+      市场收益(独立查询)=mkt5=[0.000652, -0.0018643, -0.0013238, 9.08e-05, 0.0007384] @ ts=2026-08-10 09:32:00
+  ✅ 000858: 手工=0.00421756 函数=0.00421756 beta_t=1.0000
+      市场收益(独立查询)=mkt5=[0.000652, -0.0018643, -0.0013238, 9.08e-05, 0.0007384] @ ts=2026-08-10 09:32:00
+  ✅ 002557: 手工=0.00480284 函数=0.00480284 beta_t=1.0000
+      市场收益(独立查询)=mkt5=[0.000652, -0.0018643, -0.0013238, 9.08e-05, 0.0007384] @ ts=2026-08-10 09:32:00
+
+[P0 专项] 基准乱序后映射一致: ✅ (200 个 timestamp, NaN位置一致=True, 有限值最大差=0.00e+00)
+
+[标签有效性]
+  adj_fwd_5m: 8127/8523 (95.4%)
+  adj_fwd_15m: 7407/8523 (86.9%)
+  adj_fwd_30m: 6327/8523 (74.2%)
+  adj_fwd_60m: 4167/8523 (48.9%)
+
+[write] D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\small_sample_e2e_v21.csv (8523 rows), elapsed=7.2s
+EXIT=0
+

@@ -1,0 +1,33 @@
+runner sha256 = e4e5a83e695b2246
+python        = 3.14.6
+基线运行完成：rc=0，final/ 文件 7 个
+  ✅ 00 日志 SHA=e4e5a83e695b2246 源码 SHA=e4e5a83e695b2246
+  ✅ 01 删 stock_beta.block 列: exit=1 命中「缺列」
+  ✅ 02 stock_beta.block 编号改错: exit=1 命中「block 列并非全等于」
+  ✅ 03 hist 负计数（总和不变）: exit=1 命中「负计数」
+  ✅ 04 ystats 非整数类型: exit=1 命中「非整数类型」
+  ✅ 04b ystats 负计数: exit=1 命中「负计数」
+  ✅ 05 三数组同时丢年（长度一致）: exit=1 命中「年份集合不完整」
+  ✅ 06 RSS 时间戳在未来: exit=1 命中「时间在未来」
+  ✅ 07 RSS 数值为 NaN: exit=1 命中「不可信」
+  ✅ 08 RSS 来自不同数据指纹: exit=1 命中「配置与本次不一致」
+  ✅ 09 备份 run_id 与 manifest 不符: exit=1 命中「身份无法确认」
+  ✅ 10 数据基线损坏: exit=1 命中「基线」
+
+================ 结论 ================
+runner sha256 = e4e5a83e695b2246
+  PASS 00 日志 SHA 与源码一致                  exit=  0  log=e4e5a83e695b2246 file=e4e5a83e695b2246
+  PASS 01 删 stock_beta.block 列          exit=  1  缺列
+  PASS 02 stock_beta.block 编号改错         exit=  1  block 列并非全等于
+  PASS 03 hist 负计数（总和不变）                exit=  1  负计数
+  PASS 04 ystats 非整数类型                  exit=  1  非整数类型
+  PASS 04b ystats 负计数                   exit=  1  负计数
+  PASS 05 三数组同时丢年（长度一致）                 exit=  1  年份集合不完整
+  PASS 06 RSS 时间戳在未来                    exit=  1  时间在未来
+  PASS 07 RSS 数值为 NaN                   exit=  1  不可信
+  PASS 08 RSS 来自不同数据指纹                  exit=  1  配置与本次不一致
+  PASS 09 备份 run_id 与 manifest 不符       exit=  1  身份无法确认
+  PASS 09b 备份未被误删                       exit=  1  _final_prev 存在=True final 存在=True
+  PASS 10 数据基线损坏                        exit=  1  基线
+
+ALL NEGATIVE CASES PASS（13/13）

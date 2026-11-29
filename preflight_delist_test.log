@@ -1,0 +1,9 @@
+=== P7 退市代理日端到端过滤测试 ===
+
+[样本] 002499 SZ listing=2010-11-09 proxy=2023-04-17 (来源 last_timestamp, 非官方退市日)
+[入口] 输入 181 根 -> 过滤后 121 根；代理日后丢弃 60 根；is_official=False
+✅ P7a 入口截断代理日后数据
+✅ P7b 信号不越过代理日 (信号 119 条, 最晚 2023-04-17 15:00:00)
+✅ P7c 标签不越过代理日 (标签 121 条, 最晚 2023-04-17 15:00:00)
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\preflight_delist_result.csv

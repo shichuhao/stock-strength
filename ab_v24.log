@@ -1,0 +1,32 @@
+=== A: 干净连续 3 块 + finalize ===
+   [21:44:00] 本次跑了 3 块，总耗时 0.9 min
+   [21:44:03]   各块进程树峰值 RSS：max 1.11 GB，median 1.08 GB
+   A checkpoint 行数 = 3
+=== B: 跑 2 块后破坏 block1，再续跑 ===
+   [21:44:41] 本次跑了 2 块，总耗时 0.6 min
+   B: 保留 after_block_00001.npz（超前快照），checkpoint 截到 1 行
+   [21:45:17] 本次跑了 2 块，总耗时 0.6 min
+   [21:45:19]   各块进程树峰值 RSS：max 1.09 GB，median 1.07 GB
+
+=== 块级逐字段 ===
+  ✅ block0 ts_stats    max|Δ|=0.000e+00
+  ✅ block0 stock_beta  max|Δ|=0.000e+00
+  ✅ block1 ts_stats    max|Δ|=0.000e+00
+  ✅ block1 stock_beta  max|Δ|=0.000e+00
+  ✅ block2 ts_stats    max|Δ|=0.000e+00
+  ✅ block2 stock_beta  max|Δ|=0.000e+00
+
+=== beta_hist（hist / ystats / years / edges）===
+  ✅ block0 beta_hist  max|Δ|=0.000e+00 (run_id A=ce8fefb78530 B=0ab617c3ca9b，按设计不同)
+  ✅ block1 beta_hist  max|Δ|=0.000e+00 (run_id A=ce8fefb78530 B=0ab617c3ca9b，按设计不同)
+  ✅ block2 beta_hist  max|Δ|=0.000e+00 (run_id A=ce8fefb78530 B=0ab617c3ca9b，按设计不同)
+
+=== seen.npz（years / flags）===
+  ✅ seen.npz  years 一致=True flags 一致=True shape=(3, 200)
+
+=== final 汇总 ===
+  ✅ ic_daily.csv               max|Δ|=0.000e+00
+  ✅ group_returns_daily.csv    max|Δ|=0.000e+00
+  ✅ beta_diagnostics.csv       max|Δ|=0.000e+00
+
+RESULT: PASS

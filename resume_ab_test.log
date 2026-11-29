@@ -1,0 +1,19 @@
+=== A: 干净连续 3 块 ===
+[23:21:45] 本次跑了 3 块，总耗时 1.2 min
+  A checkpoint 行数 = 3
+=== B: 跑 2 块（仅前 2 块），再破坏 block1 ===
+[23:22:31] 本次跑了 2 块，总耗时 0.7 min
+  B: 保留 after_block_00001.npz（超前快照），checkpoint 截到 1 行
+=== B: 续跑 ===
+[23:23:19] 本次跑了 2 块，总耗时 0.8 min
+
+=== 逐块逐字段比对 ===
+  ✅ block0 ts_stats    max|Δ|=0.000e+00
+  ✅ block0 stock_beta  max|Δ|=0.000e+00
+  ✅ block1 ts_stats    max|Δ|=0.000e+00
+  ✅ block1 stock_beta  max|Δ|=0.000e+00
+  ✅ block2 ts_stats    max|Δ|=0.000e+00
+  ✅ block2 stock_beta  max|Δ|=0.000e+00
+  ✅ block1 bucket_migration_rate max|Δ|=0.000e+00（要求 0）
+
+RESULT: PASS

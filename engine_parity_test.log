@@ -1,0 +1,17 @@
+=== 新旧引擎干净数据数学对照 ===
+
+对齐分钟数: 90 (new=90, old=90)
+  ✅ r_i       : n=  89 max|Δ|=0.000e+00
+  ✅ r_m       : n=  89 max|Δ|=2.473e-16
+  ✅ beta      : n=  90 max|Δ|=1.285e-03
+  ✅ eps       : n=  89 max|Δ|=1.768e-06
+  ✅ sigma     : n=  69 max|Δ|=1.398e-05
+  ✅ Z         : n=  69 max|Δ|=2.677e-02
+  ✅ Strength  : n=  69 max|Δ|=4.492e-03
+  ✅ CAR       : n=  89 max|Δ|=3.747e-04
+  伪价格还原 r_m vs ew_return: n=89 max|Δ|=2.473e-16
+  ✅ 伪价格还原 r_m == ew_return (max误差检查)
+
+  ✅ 缺口后首根不计算跨分钟收益 (idx=60, valid=False)
+
+RESULT: PASS -> D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\engine_parity_result.csv

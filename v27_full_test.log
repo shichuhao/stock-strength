@@ -1,0 +1,142 @@
+=== 回测执行系统 V2.7 自测链 ===
+执行器 SHA256[:16] = 14f1d6ee71c52770
+所有证据日志首行均打印该 sha；代码每次修改后全部重跑。
+
+########## A V2.7 验收测试（12 项） ##########
+runner sha256 = 14f1d6ee71c52770
+=== 1) worker 永久 sleep → 有界退出 ===
+  ✅ 01 worker 永久卡死: exit=1, 11.6s（限 60s）, 命中=True
+  ✅ 01b 无遗留 worker: 残留 []
+=== 2) worker os._exit() → 有界退出 ===
+  ✅ 02 worker os._exit: exit=1, 2.9s（限 60s）, 命中提示=False
+  ✅ 02b 无遗留 worker: 残留 []
+=== 3) 部分结果已返回后再卡死 → 不得误判完成 ===
+  ✅ 03 部分结果后卡死: exit=1, 收到 已收到 5/6
+=== 4) 超时后 resume → 从最后连续完成块恢复 ===
+  ✅ 04 超时后 resume: exit=0, checkpoint=3 块
+=== 5/6) Beta 年度总和 / 平方和与直接浮点聚合一致 ===
+  ✅ 05 Beta 年度总和精度: ystats_sum=-0.444444334000 直接=-0.444444334000 |Δ|=0.00e+00
+  ✅ 06 Beta 年度平方和精度: ystats_sumsq=7.122389357742 直接=7.122389357742 |Δ|=0.00e+00; mean=-0.111111083 std=1.329756243
+=== 7/8) 跨年 block 与块级 seen 映射 ===
+  ✅ 07 跨年 block 合法通过: exit=0; 完整性通过
+  ✅ 08 块级映射缺失被拒: exit=1, 命中=True
+=== 9/10) _final_tmp 身份不符 / 无身份标记 ===
+  ✅ 09/10 _final_tmp tmp_wrong: exit=1, 目录保留=True, 命中身份=True
+  ✅ 09/10 _final_tmp tmp_nometa: exit=1, 目录保留=True, 命中身份=True
+
+================ 结论 ================
+runner sha256 = 14f1d6ee71c52770
+  PASS 01 worker 永久卡死               exit=1, 11.6s（限 60s）, 命中=True
+  PASS 01b 无遗留 worker               残留 []
+  PASS 02 worker os._exit           exit=1, 2.9s（限 60s）, 命中提示=False
+  PASS 02b 无遗留 worker               残留 []
+  PASS 03 部分结果后卡死                   exit=1, 收到 已收到 5/6
+  PASS 04 超时后 resume                exit=0, checkpoint=3 块
+  PASS 05 Beta 年度总和精度               ystats_sum=-0.444444334000 直接=-0.444444334000 |Δ|=0.00e+00
+  PASS 06 Beta 年度平方和精度              ystats_sumsq=7.122389357742 直接=7.122389357742 |Δ|=0.00e+00; mean=-0.111111083 std=1.329756
+  PASS 07 跨年 block 合法通过             exit=0; 完整性通过
+  PASS 08 块级映射缺失被拒                  exit=1, 命中=True
+  PASS 09/10 _final_tmp tmp_wrong   exit=1, 目录保留=True, 命中身份=True
+  PASS 09/10 _final_tmp tmp_nometa  exit=1, 目录保留=True, 命中身份=True
+
+ALL V2.7 TESTS PASS（12/12）
+
+########## B 四块端到端冒烟 ##########
+[23:15:33] === backtest_runner v2.7 sha=14f1d6ee71c52770 stage=all ===
+[23:15:33] 区间 2015-05-04~2015-06-26: 39 交易日 -> 4 块 (block=10, pad=40, ic_step=5, stocks=400, workers=4)
+[23:15:34]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[23:15:34]   新建运行 run_id=166e1b9695b8
+[23:15:34]   从零开始（无前置分组状态）
+[23:15:34]   [block 1/4] 2015-05-04~2015-05-15 (10d) 预热档位 (1, 3, 8, 0)
+[23:15:34]     ⚠ worker RSS 缺实测文件 worker_rss.json → 本次非全量运行，暂用常数 220 MB（全量运行会被拒绝）
+[23:15:34]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22[常数 220 MB（缺实测文件 worker_rss.json）] + 余量 0.15 = 1.35 GB；可用 6.79 GB，上限 6.25 GB（92%）
+[23:16:08]     无数据原因：no_sampled_bar_in_block=43, signals_empty=6
+[23:16:08]     workers: 有效 351 / 无数据 49 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 34.7s；进程树峰值 RSS 1.08 GB
+[23:16:10]     完成 35.79s, 时点 480, 迁移率均值 0.7999035434552383, 累计 0.6 min
+[23:16:10]   [block 2/4] 2015-05-18~2015-05-29 (10d) 预热档位 (1, 3, 8, 0)
+[23:16:10]     ⚠ worker RSS 缺实测文件 worker_rss.json → 本次非全量运行，暂用常数 220 MB（全量运行会被拒绝）
+[23:16:10]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22[常数 220 MB（缺实测文件 worker_rss.json）] + 余量 0.15 = 1.35 GB；可用 6.80 GB，上限 6.25 GB（92%）
+[23:16:41]     无数据原因：no_sampled_bar_in_block=45, signals_empty=6
+[23:16:41]     workers: 有效 349 / 无数据 51 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 31.6s；进程树峰值 RSS 1.11 GB
+[23:16:41]     完成 31.92s, 时点 480, 迁移率均值 0.8056707344822607, 累计 1.1 min
+[23:16:41]   [block 3/4] 2015-06-01~2015-06-12 (10d) 预热档位 (1, 3, 8, 0)
+[23:16:42]     ⚠ worker RSS 缺实测文件 worker_rss.json → 本次非全量运行，暂用常数 220 MB（全量运行会被拒绝）
+[23:16:42]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22[常数 220 MB（缺实测文件 worker_rss.json）] + 余量 0.15 = 1.35 GB；可用 6.64 GB，上限 6.11 GB（92%）
+[23:17:13]     无数据原因：no_finite_beta_in_block=47, signals_empty=6, no_sampled_bar_in_block=5
+[23:17:13]     workers: 有效 342 / 无数据 58 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 31.7s；进程树峰值 RSS 1.11 GB
+[23:17:14]     完成 32.02s, 时点 480, 迁移率均值 0.8041195813095502, 累计 1.7 min
+[23:17:14]   [block 4/4] 2015-06-15~2015-06-26 (9d) 预热档位 (1, 3, 8, 0)
+[23:17:14]     ⚠ worker RSS 缺实测文件 worker_rss.json → 本次非全量运行，暂用常数 220 MB（全量运行会被拒绝）
+[23:17:14]     内存预算: 主进程峰值 0.32 GB (W 0.01 + 分数秩 0.00 + 标签秩 0.00 + 分块临时 0.01) + workers 4×0.22[常数 220 MB（缺实测文件 worker_rss.json）] + 余量 0.15 = 1.35 GB；可用 6.89 GB，上限 6.34 GB（92%）
+[23:17:45]     无数据原因：no_finite_beta_in_block=63, signals_empty=7, no_sampled_bar_in_block=4
+[23:17:45]     workers: 有效 326 / 无数据 74 / 异常 0 = 400；异常率 0.00%（门禁 0.5%）；耗时 31.9s；进程树峰值 RSS 1.11 GB
+[23:17:46]     完成 32.17s, 时点 432, 迁移率均值 0.7967203832191065, 累计 2.2 min
+[23:17:46] 本次跑了 4 块，总耗时 2.2 min
+[23:17:46]   完整性校验通过：4 块、39 交易日、1872 行，三类文件全部实读、网格与 run_id 一致、无缺无重无残留
+[23:17:46]   写出 output\v27_smoke\_final_tmp\summary.md
+[23:17:46]   final/ 已切换完成（8 个文件）（首次生成）
+[23:17:46]   各块进程树峰值 RSS：max 1.11 GB，median 1.11 GB
+
+########## C final 切换故障注入 ##########
+=== 阶段 1：正常生成 final/ ===
+   [23:17:58]   各块进程树峰值 RSS：max 0.60 GB，median 0.60 GB
+   final/ 8 个文件，SHA256 已记录
+=== 阶段 2：故障注入（旧目录已移走、新目录未就位）===
+   RuntimeError: 故障注入：final_swap —— 旧目录已移走、新目录尚未就位时中断
+   finalize exit=1（期望非 0）
+  ✅ final/ 仍然存在
+  ✅ final/ 内容与切换前一致
+   残留目录：['_final_tmp']
+=== 阶段 3：模拟硬崩溃残留，验证自动恢复 ===
+   已构造：final/ 不存在，旧结果在 _final_prev/（8 项）
+   [23:18:02]   各块进程树峰值 RSS：max 0.60 GB，median 0.60 GB
+   finalize exit=0（期望 0）
+  ✅ final/ 已重新生成
+  ✅ 内容与阶段 1 一致
+   _final_prev 是否已清理：是
+
+RESULT: PASS
+
+########## D 断点回滚 A/B（含 5 份 final CSV） ##########
+=== A: 干净连续 3 块 + finalize ===
+   [23:12:31] 本次跑了 3 块，总耗时 0.9 min
+   [23:12:33]   各块进程树峰值 RSS：max 1.14 GB，median 1.10 GB
+   A checkpoint 行数 = 3
+=== B: 跑 2 块后破坏 block1，再续跑 ===
+   [23:13:11] 本次跑了 2 块，总耗时 0.6 min
+   B: 保留 after_block_00001.npz（超前快照），checkpoint 截到 1 行
+   [23:13:49] 本次跑了 2 块，总耗时 0.6 min
+   [23:13:51]   各块进程树峰值 RSS：max 1.15 GB，median 1.10 GB
+
+=== 块级逐字段 ===
+  ✅ block0 ts_stats    max|Δ|=0.000e+00
+  ✅ block0 stock_beta  max|Δ|=0.000e+00
+  ✅ block1 ts_stats    max|Δ|=0.000e+00
+  ✅ block1 stock_beta  max|Δ|=0.000e+00
+  ✅ block2 ts_stats    max|Δ|=0.000e+00
+  ✅ block2 stock_beta  max|Δ|=0.000e+00
+
+=== beta_hist（hist / yint / yfloat / years / edges）===
+  ✅ block0 beta_hist  max|Δ|=0.000e+00 (run_id A=d8193eede899 B=40bde40b29f9，按设计不同)
+  ✅ block1 beta_hist  max|Δ|=0.000e+00 (run_id A=d8193eede899 B=40bde40b29f9，按设计不同)
+  ✅ block2 beta_hist  max|Δ|=0.000e+00 (run_id A=d8193eede899 B=40bde40b29f9，按设计不同)
+
+=== seen.npz（years / flags）===
+  ✅ seen.npz  years 一致=True flags 一致=True shape=(3, 200)
+
+=== final 汇总 ===
+  ✅ ic_daily.csv               max|Δ|=0.000e+00
+  ✅ group_returns_daily.csv    max|Δ|=0.000e+00
+  ✅ migration_daily.csv        max|Δ|=0.000e+00
+  ✅ beta_diagnostics.csv       max|Δ|=0.000e+00
+  ✅ beta_by_stock_block.csv    max|Δ|=0.000e+00
+
+RESULT: PASS
+
+==================== 汇总 ====================
+runner SHA = 14f1d6ee71c52770
+A  12/12 PASS：worker sleep/os._exit 有界退出、无遗留 worker、部分结果不误判、超时后 resume、
+   Beta 总和/平方和零误差、跨年 block 通过、块级映射缺失拒绝、_final_tmp 两种身份异常均保留目录
+B  四块冒烟 PASS：4 块 / 39 日 / 0 异常 / 完整性通过 / final 8 文件
+C  故障注入 PASS：旧 final 内容不变；硬崩溃残留自动恢复
+D  A/B PASS：ts_stats / stock_beta / beta_hist(yint+yfloat) / seen / 5 份 final CSV 全 0.000e+00
