@@ -31,7 +31,17 @@
 | `state/universe.parquet` | sidx↔symbol 快照 |
 | `state/{memtest,memguard,worker_rss}.json` | 内存实测与护栏记录 |
 | `nodata_audit.csv` | **269 只无数据股票逐股明细**（见下） |
-| `audit_nodata.py` | 生成上表的脚本，可直接复算 |
+| `audit_nodata.py` | 生成上表的脚本，可直接从本目录复算 |
+| `source_data_manifest.json` | 数据清单核验副本（10,664 条，见下方说明） |
+
+### 关于 `source_data_manifest.json`（核验副本，非运行时快照）
+
+- 本文件 `built_at = 2026-11-30 17:40:04`，**晚于正式运行（2026-11-30 00:27）**，是运行后重新生成的清单。
+- 其**文件列表哈希 `sha = 63db06782b0a40cf`** 与运行期 `manifest.fingerprint.source_manifest_sha`、
+  以及 `state/worker_rss.json` 的绑定值**三者一致**，因此可确认清单内容与运行时相同。
+- 用途：让审查者能逐条核对 10,664 个源文件的相对路径、字节数、`mtime_ns`，而不只相信一个 16 位 SHA。
+- **已知改进项**：未来正式运行应在运行目录中直接保存"运行时清单快照"，避免依赖事后重建。
+  （本轮按你的要求未修改 V2.8 执行器。）
 
 ## NODATA 审计结论（269 只）
 
@@ -53,10 +63,22 @@
 结论：**目录状态滞后**（已实际停止交易/停牌，尚未被标为 D），不是因子计算或数据读取失败。
 处理方式不影响本块结果（这些股票在窗口内本就不可交易）；但在全量运行中会让"在池但无数据"的股票数偏高，建议后续单独跟踪这一组的状态更新。
 
-## 复算
+## 复算（从本目录）
+
+审计脚本**不重实现流水线**：`reason` 直接取自 `backtest_runner._process_stock()` 的返回值；
+`bars / valid_bars / sig_rows / sampled_rows / finite_beta` 是辅助诊断量，不参与判定。
 
 ```bash
-python audit_nodata.py     # 直接调用执行器 _process_stock，复现 259/6/4 与逐股明细
+# 在仓库根目录执行（产物读 evidence/，原始数据仍在本地磁盘）
+python evidence/formal_trial_block1/audit_nodata.py     --repo .     --evidence-dir evidence/formal_trial_block1     --hf-root   O:/data/hf-ashare-1min/data/stock_1m     --gap-root  O:/data/hf-ashare-1min-gap     --meta      O:/data/hf-ashare-1min/metadata/coverage_by_instrument.csv     --benchmark output/benchmark_minute_v2.parquet
 ```
 
-审计脚本**不重实现流水线**：原因码直接取自 `_process_stock` 的返回值，因此与运行期在构造上一致。
+**运行前提**（重要）：
+
+- 需要 `backtest_runner.py`（`--repo` 指向仓库根目录，脚本从中 import 执行器）；
+- 需要本地 HF/GAP 分钟数据与 V2 基准 parquet —— **43.93 GB 原始数据不入 Git**，
+  因此本脚本不是"只靠仓库就能跑"的；
+- 若只需离库核对（不重放计算），直接读 `nodata_audit.csv` 即可。
+
+复算时会先做**身份映射校验**：`sidx / symbol / exchange` 三列必须逐行相等
+（只比 `sidx` 不足以排除"代码或交易所错位"）。

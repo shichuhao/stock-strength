@@ -1,14 +1,27 @@
 """NODATA 逐股审计（V2.8 试运行 Block 1）.
 
-原则：**不重实现流水线**，直接调用执行器自身的 `_process_stock`，
-拿它返回的原因码作为唯一事实来源；另用 `_prepared_bars(trace=...)` 取每档计数。
-这样审计结论与运行期在构造上一致；若分布对不上，那就是真问题。
+原则：**不重实现流水线**。原因码直接取自执行器 `backtest_runner._process_stock()` 的返回值；
+`bars` / `valid_bars` / `sig_rows` / `sampled_rows` / `finite_beta` 是审计脚本的**辅助诊断量**，
+不参与判定，也不会因为判定为 NODATA 而被清空。
 
-输入：output/formal_trial_block1/ 的产物（manifest / checkpoint / stock_beta / universe 快照）。
-输出：output/formal_trial_block1/nodata_audit.csv + 控制台摘要。
+两种用法：
+  1) 在仓库根目录（有 output/formal_trial_block1）：
+       python audit_nodata.py
+  2) 从 evidence 副本复算（产物在 evidence/，原始分钟数据仍在本地磁盘）：
+       python evidence/formal_trial_block1/audit_nodata.py \
+           --repo . \
+           --evidence-dir evidence/formal_trial_block1 \
+           --hf-root O:/data/hf-ashare-1min/data/stock_1m \
+           --gap-root O:/data/hf-ashare-1min-gap \
+           --meta O:/data/hf-ashare-1min/metadata/coverage_by_instrument.csv \
+           --benchmark output/benchmark_minute_v2.parquet
+
+运行前提：本地存在 HF/GAP 分钟数据与 V2 基准 parquet（43.93 GB 原始数据不入 Git）。
+只做"离库核对"（不重放计算）时，直接读 nodata_audit.csv 即可。
 """
 from __future__ import annotations
 
+import argparse
 import json
 import multiprocessing as mp
 import sys
@@ -18,10 +31,20 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
-import backtest_runner as R  # noqa: E402
 
-OUT = ROOT / "output" / "formal_trial_block1"
+
+def parse_args():
+    ap = argparse.ArgumentParser(description="NODATA 逐股审计")
+    ap.add_argument("--repo", default=str(ROOT), help="仓库根目录（含 backtest_runner.py）")
+    ap.add_argument("--evidence-dir", default=None,
+                    help="含 manifest/stock_beta/universe 的目录；默认 <repo>/output/formal_trial_block1")
+    ap.add_argument("--hf-root", default=None)
+    ap.add_argument("--gap-root", default=None)
+    ap.add_argument("--meta", default=None)
+    ap.add_argument("--benchmark", default=None)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--out-csv", default=None)
+    return ap.parse_args()
 
 
 def _file(p: Path) -> tuple[bool, int]:
@@ -29,6 +52,7 @@ def _file(p: Path) -> tuple[bool, int]:
 
 
 def audit_one(pack: dict) -> dict:
+    import backtest_runner as R
     r = pack["row"]
     job = tuple(pack["job"])
     rec = dict(r)
@@ -41,12 +65,12 @@ def audit_one(pack: dict) -> dict:
     rec["last_ts_before_block"] = bool(lt is not None and
                                        pd.Timestamp(lt) < pd.Timestamp(pack["blk_start"]))
 
-    # 每档计数：与 _prepared_bars 内部同源；再用同一次调用拿到逐股数量
     tr: list = []
     o = R._prepared_bars(sym, ex, job[5], job[6], job[7], job[3], job[4], trace=tr)
     rec["tier_trace"] = json.dumps(tr)
     rec["tiers_tried"] = len(tr)
     rec["max_n_pre"] = max((n for _t, n in tr), default=0)
+
     if o is None:
         rec.update(bars=0, valid_bars=0, sig_rows=0, sampled_rows=0, finite_beta=0,
                    tier_used=-1, fine_reason="no_bars_at_all")
@@ -58,8 +82,7 @@ def audit_one(pack: dict) -> dict:
         rec["warm_full"] = bool(info["warm_full"])
         sig = R.compute_signals_v2(ts2, cl2, vo2, R._bench_df())
         rec["sig_rows"] = int(len(sig))
-        # 采样与 beta 有限性（与 _process_stock 同规则）
-        step = pack["step"]; nslot = pack["nslot"]
+
         t64 = ts2.astype("datetime64[ns]")
         in_blk = (t64 >= job[7]) & (t64 <= job[8])
         miv = R._MIN_IDX[np.clip((t64.astype("datetime64[m]").astype(np.int64) % (24 * 60)),
@@ -69,16 +92,17 @@ def audit_one(pack: dict) -> dict:
         dp = np.searchsorted(bd, date_i)
         okd = dp < len(bd)
         okd[okd] = bd[dp[okd]] == date_i[okd]
-        samp = in_blk & okd & (miv >= 0) & (miv % step == 0)
+        samp = in_blk & okd & (miv >= 0) & (miv % pack["step"] == 0)
         rec["sampled_rows"] = int(samp.sum())
-        if rec["sig_rows"]:
+        if rec["sig_rows"] and samp.any():
             beta = pd.Series(np.nan, index=pd.DatetimeIndex(pd.to_datetime(ts2)))
             sg = sig.set_index("timestamp")
             beta.loc[sg.index] = sg["beta"].to_numpy()
-            bv = beta.to_numpy(np.float64)[np.nonzero(samp)[0]] if samp.any() else np.array([])
+            bv = beta.to_numpy(np.float64)[np.nonzero(samp)[0]]
             rec["finite_beta"] = int(np.isfinite(bv).sum())
         else:
             rec["finite_beta"] = 0
+
         if rec["valid_bars"] == 0:
             rec["fine_reason"] = "bars_but_zero_valid_minutes"
         elif rec["sig_rows"] == 0:
@@ -90,30 +114,63 @@ def audit_one(pack: dict) -> dict:
         else:
             rec["fine_reason"] = "HAS_DATA"
 
-    # 唯一事实来源：执行器自己的判定
+    # 判定来源：执行器本身。辅助诊断量保留，不因 NODATA 判定而清空
     out = R._process_stock(job)
     if isinstance(out, tuple):
         rec["reason"] = out[3]
         rec["sidx_check"] = int(out[1])
-        rec["sampled_rows"] = ""
-        rec["finite_beta"] = ""
     else:
         rec["reason"] = "UNEXPECTED_OK"
         rec["sidx_check"] = int(out.sidx)
-        rec["sampled_rows"] = int(out.grow.size)
-        rec["finite_beta"] = int(out.beta_n)
+    rec["reason_source"] = "backtest_runner._process_stock"
     return rec
 
 
 def main() -> int:
-    man = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
-    ck = [json.loads(x) for x in (OUT / "checkpoint.jsonl").read_text(encoding="utf-8").splitlines()
+    a = parse_args()
+    repo = Path(a.repo).resolve()
+    sys.path.insert(0, str(repo))
+    import backtest_runner as R  # noqa: E402
+
+    if a.hf_root:
+        R.HF = Path(a.hf_root)
+    if a.gap_root:
+        R.GAP = Path(a.gap_root)
+    if a.meta:
+        R.META = Path(a.meta)
+    if a.benchmark:
+        R.BENCH = Path(a.benchmark)
+
+    ev = Path(a.evidence_dir) if a.evidence_dir else repo / "output" / "formal_trial_block1"
+    ev = ev.resolve()
+    out_csv = Path(a.out_csv) if a.out_csv else ev / "nodata_audit.csv"
+    print(f"repo     = {repo}\nevidence = {ev}\nHF={R.HF}\nGAP={R.GAP}\nbench={R.BENCH}")
+    for p in (ev / "manifest.json", ev / "checkpoint.jsonl",
+              ev / "blocks/stock_beta/block_00000.parquet", ev / "state/universe.parquet"):
+        if not p.exists():
+            raise SystemExit(f"缺文件：{p}")
+
+    man = json.loads((ev / "manifest.json").read_text(encoding="utf-8"))
+    ck = [json.loads(x) for x in (ev / "checkpoint.jsonl").read_text(encoding="utf-8").splitlines()
           if x.strip()][0]
     fp = man["fingerprint"]
-    snap = pd.read_parquet(OUT / "state" / "universe.parquet")
+    snap = pd.read_parquet(ev / "state" / "universe.parquet")
     uni = R.load_universe()
-    assert len(uni) == len(snap) and (uni["sidx"].to_numpy() == snap["sidx"].to_numpy()).all()
-    sb = pd.read_parquet(OUT / "blocks" / "stock_beta" / "block_00000.parquet", columns=["sidx"])
+    sb = pd.read_parquet(ev / "blocks" / "stock_beta" / "block_00000.parquet", columns=["sidx"])
+
+    # ---- 逐行身份映射校验：只比 sidx 不够，必须 sidx+symbol+exchange 全部逐行相等 ----
+    if len(uni) != len(snap):
+        raise SystemExit(f"股票池长度不一致：load_universe()={len(uni)} vs 快照={len(snap)}")
+    for col in ("sidx", "symbol", "exchange"):
+        if col not in snap.columns:
+            raise SystemExit(f"快照缺列 {col}，无法做身份校验")
+        x = uni[col].astype(str).to_numpy()
+        y = snap[col].astype(str).to_numpy()
+        if not (x == y).all():
+            bad = np.nonzero(x != y)[0][:5]
+            raise SystemExit(f"{col} 逐行不一致，前几处索引 {bad.tolist()}："
+                             f"{[(x[i], y[i]) for i in bad]}")
+    print(f"身份映射校验通过：sidx / symbol / exchange 三者逐行相等（{len(uni)} 行）")
 
     have = set(int(x) for x in sb["sidx"])
     miss = uni[~uni["sidx"].isin(have)]
@@ -149,15 +206,16 @@ def main() -> int:
                               "delisting_proxy": (None if pd.isna(r.delisting_proxy)
                                                   else str(pd.Timestamp(r.delisting_proxy).date())),
                               "records": (int(r.records) if not pd.isna(r.records) else -1)},
-                      "job": job, "blk_start": blk[0],
-                      "step": step, "nslot": nslot})
+                      "job": job, "blk_start": blk[0], "step": step, "nslot": nslot})
 
     ctx = mp.get_context("spawn")
-    with ctx.Pool(processes=4, initializer=R._init_worker, initargs=(bts, bew, step)) as pool:
-        rows = pool.map(audit_one, packs, chunksize=4)
+    with ctx.Pool(processes=a.workers, initializer=R._init_worker,
+                  initargs=(bts, bew, step)) as pool:
+        rows = pool.map(audit_one, packs, chunksize=2)
 
     df = pd.DataFrame(rows).sort_values(["reason", "symbol"]).reset_index(drop=True)
-    df.to_csv(OUT / "nodata_audit.csv", index=False, encoding="utf-8-sig")
+    df.to_csv(out_csv, index=False, encoding="utf-8-sig")
+    print(f"\n写出 {out_csv}")
 
     print("\n=== 原因分布（直接调用执行器判定）===")
     print(df["reason"].value_counts().to_string())
@@ -167,25 +225,16 @@ def main() -> int:
     print(f"运行期日志：{exp}")
     print(f"复现一致：{ok}（重放 {len(df)} 只）")
 
-    print("\n=== 按 universe_status 分组 ===")
+    print("\n=== 细分原因 ===")
+    print(df["fine_reason"].value_counts().to_string())
+    print("\n=== 辅助诊断量（不得为空）===")
+    for c in ("bars", "valid_bars", "sig_rows", "sampled_rows", "finite_beta"):
+        print(f"  {c:14s} 非空 {int(df[c].notna().sum())}/{len(df)}")
+
+    print("\n=== 按 universe_status ===")
     print(pd.crosstab(df["reason"], df["universe_status"].fillna("(空)")).to_string())
-    print("\n=== 数据是否在块起点前结束 ===")
-    print(pd.crosstab(df["reason"], df["last_ts_before_block"]).to_string())
-
-    non_d = df[df["universe_status"] != "D"]
-    print(f"\n=== 非 D 状态无数据：{len(non_d)} 只 ===")
-    cols = ["symbol", "exchange", "listing_date", "last_timestamp", "records",
-            "hf_exists", "gap_exists", "max_n_pre", "last_ts_before_block", "reason"]
-    if len(non_d):
-        print(non_d[cols].to_string(index=False))
-
-    print("\n=== 结论 ===")
-    print(f"无数据 {len(df)} 只中：D 状态 {int((df.universe_status=='D').sum())} 只、"
-          f"非 D {len(non_d)} 只；块起点前数据已结束 {int(df.last_ts_before_block.sum())} 只")
-    print(f"hf 文件缺失 {int((~df.hf_exists).sum())} 只；存在 GAP 文件 {int(df.gap_exists.sum())} 只")
-    unexpected = df[df["reason"] == "UNEXPECTED_OK"]
-    print(f"重放异常（本应无数据却算出结果）：{len(unexpected)} 只")
-    return 0 if ok and len(unexpected) == 0 else 1
+    print(f"\n全部 last_timestamp 早于块起点：{bool(df.last_ts_before_block.all())}")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
