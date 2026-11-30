@@ -196,7 +196,9 @@ def main() -> int:
         # block 列是"运行内位置标签"（原运行=0，重算=1），不是统计值：
         # 各侧自校验等于自己的块号，不参与跨运行数值 diff
         for nm, d_, want in (("原", sb_o, ob), ("新", sb_n, nb)):
-            if "block" in d_.columns and not (pd.to_numeric(d_["block"]).to_numpy() == want).all():
+            if "block" not in d_.columns:
+                violations.append(f"stock_beta({nm}) 缺 block 列（必需字段，缺失即拒绝）")
+            elif not (pd.to_numeric(d_["block"]).to_numpy() == want).all():
                 violations.append(f"stock_beta({nm}).block 并非全等于自身块号 {want}")
         j = sb_o.merge(sb_n, on="symbol", suffixes=("_o", "_n"))
         for c in [x for x in sb_o.columns if x != "symbol" and x != "block"]:

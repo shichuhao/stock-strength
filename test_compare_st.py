@@ -49,7 +49,7 @@ def prep(name: str, fill_first_day: bool) -> tuple[Path, Path]:
         shutil.copy2(n / "blocks" / sub / f"block_00000.{ext}",
                      n / "blocks" / sub / f"block_00001.{ext}")
 
-    q = d / "blocks" / "stock_beta" / "block_00001.parquet"
+    q = n / "blocks" / "stock_beta" / "block_00001.parquet"
     sb = pd.read_parquet(q)
     sb["block"] = 1                     # 新运行的第 2 块：块号标签必须是 1
     sb.to_parquet(q, index=False)
