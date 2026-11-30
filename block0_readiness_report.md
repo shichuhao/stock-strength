@@ -196,3 +196,33 @@ K 的关键点：它同时被两条规则拦住，且**允许差异计数为 0**
 - ❌ 未修改 V2.8 执行器、冻结模型、基准、信号引擎、标签引擎、冻结参数
 - ❌ 未启动 16 年全量
 - ❌ 未动那个占 5.11 GB 的外部进程
+
+
+---
+
+## 九、Block 1 续跑准备（2026-11-30 21:33，未启动）
+
+### 前置状态
+
+| 项 | 值 |
+|---|---|
+| run_120d checkpoint | 仅 block 0（run_id `525b6e497ee0`） |
+| 状态快照 | `after_block_00000.npz`：meta（block=0 / run_id / n_stocks=5468 / fp_digest `aabb5721…`），分组 shape (5468,)，值域 -1~4，NaN 0 |
+| RSS 实测 | 2026-11-29 23:47:56，已过 **21.8 h / 168 h** → 有效 |
+| RSS 配置五项 | workers=1 / block_days=60 / ic_step=5 / runner_sha / source_manifest_sha **全匹配** |
+| 实时 memguard（21:33） | 可用 **6.59 GB** / need 2.36 GB / 上限 6.06 GB → ✅ 通过 |
+
+### 待执行的命令（授权后原样执行）
+
+```bash
+$PY backtest_runner.py --stage run --start 2026-04-27 --end 2026-10-23   --block-days 60 --pad-days 40 --ic-step-min 5 --workers 1   --max-blocks 1 --resume --allow-full-run --out output/run_120d
+```
+
+执行器将实时重读内存；从 `after_block_00000.npz` 恢复分组状态（不重新初始化）；
+`--max-blocks 1` 完成即停；不带 finalize。
+
+### 完成后的验收步骤
+
+1. `compare_block1_rerun.py --orig output/formal_trial_block1 --orig-block 0       --new output/run_120d --new-block 1` → 唯一允许差异：首日迁移率 48 时点 NaN→有限实数
+2. NODATA 逐股审计（block 1 应复现其运行日志分布）
+3. 跨块连续性：block 1 首日迁移率非 NaN 且与 block 0 末日分组衔接
