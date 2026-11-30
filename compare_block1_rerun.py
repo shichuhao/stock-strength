@@ -1,22 +1,21 @@
 """Block 1 重算口径比较器：原独立运行 vs 120 日连续运行的 block 1.
 
-严格规则（对应验收约束）：
-  允许的差异**只有一处**——block 首日的 bucket_migration_rate：
-    · 原运行首日 prev_buckets=None -> 该列在首日为 NaN
-    · 120 日运行首日继承前块末状态 -> 该列首日为实数
-  除此外任何字段、任何日期、任何时点的差异都算违规。
+规则（唯一允许的差异）：
+    block 首日的 bucket_migration_rate：原值 NaN → 新值**有限实数**
+    除此之外，任何字段、任何时点、任何数值差异（含 ±Inf、NaN 模式）都算违规。
 
-比较内容：
-  ts_stats      按 (date, minute_slot) 对齐，逐格比较全部数值列
-  stock_beta    按 symbol 对齐，逐列比较
-  beta_hist     years / hist / yint / yfloat / edges（run_id 按设计不同，不比）
-另外强制：新运行首日的 48 个时点必须齐全，不得出现额外缺失。
+结构校验（先于数值比较，任一不满足即拒绝）：
+    · 两侧 (date, minute_slot) 各自唯一（duplicated == 0）
+    · 行数相等
+    · 键集合完全相等
+    · 首日时点数 48 / 48
+    · ts_stats 列集合**双向相等**
+    · stock_beta 列集合**双向相等**，两侧 symbol 均不重复
+    · beta_hist 数组集合一致（run_id 除外）
 
 用法：
-  python compare_block1_rerun.py --orig output/formal_trial_block1 \
+  python compare_block1_rerun.py --orig output/formal_trial_block1 --orig-block 0 \
       --new output/run_120d --new-block 1
-  # 自测（同一个目录比自己，应 0 差异）
-  python compare_block1_rerun.py --orig X --new X --new-block 0
 """
 from __future__ import annotations
 
@@ -27,20 +26,30 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+KEY = ["date", "minute_slot"]
+MIG = "bucket_migration_rate"
+
 
 def parse():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--orig", required=True, help="原独立运行的输出目录")
-    ap.add_argument("--new", required=True, help="120 日连续运行的输出目录")
+    ap.add_argument("--orig", required=True)
+    ap.add_argument("--new", required=True)
     ap.add_argument("--orig-block", type=int, default=0)
     ap.add_argument("--new-block", type=int, required=True)
-    ap.add_argument("--tol", type=float, default=0.0,
-                    help="数值容差，默认 0（要求逐位相同）")
+    ap.add_argument("--tol", type=float, default=0.0, help="数值容差，默认 0")
     return ap.parse_args()
 
 
-def _num(df: pd.DataFrame, cols) -> pd.DataFrame:
-    return df[cols].apply(pd.to_numeric, errors="coerce")
+def fail(msg: str) -> int:
+    print(f"❌ {msg}")
+    return 1
+
+
+def arrays_equal(a: np.ndarray, b: np.ndarray) -> bool:
+    """严格相等：NaN==NaN 视为相同，+Inf 与 -Inf 视为不同。"""
+    if a.shape != b.shape:
+        return False
+    return bool(np.array_equal(a.astype(np.float64), b.astype(np.float64), equal_nan=True))
 
 
 def main() -> int:
@@ -51,136 +60,156 @@ def main() -> int:
 
     ts_o = pd.read_parquet(p_o / "ts_stats" / f"block_{ob:05d}.parquet")
     ts_n = pd.read_parquet(p_n / "ts_stats" / f"block_{nb:05d}.parquet")
-    key = ["date", "minute_slot"]
     for d in (ts_o, ts_n):
         d["date"] = pd.to_datetime(d["date"])
 
-    so = set(map(tuple, ts_o[key].to_numpy()))
-    sn = set(map(tuple, ts_n[key].to_numpy()))
+    # ---------- 0. 主键唯一性 / 行数 / 键集合 ----------
+    for nm, d in (("原", ts_o), ("新", ts_n)):
+        dup = int(d.duplicated(KEY).sum())
+        if dup:
+            return fail(f"{nm} ts_stats 存在重复主键 (date, minute_slot)：{dup} 行")
+    if len(ts_o) != len(ts_n):
+        return fail(f"ts_stats 行数不同：原 {len(ts_o)} / 新 {len(ts_n)}")
+
+    so = set(map(tuple, ts_o[KEY].to_numpy()))
+    sn = set(map(tuple, ts_n[KEY].to_numpy()))
     print(f"ts_stats 原 {len(ts_o)} 行 / 新 {len(ts_n)} 行")
     if so != sn:
-        print(f"❌ (date,slot) 网格不一致：仅原 {len(so - sn)}，仅新 {len(sn - so)}")
-        return 1
+        return fail(f"(date,slot) 网格不一致：仅原 {len(so - sn)}，仅新 {len(sn - so)}")
 
+    # ---------- 1. 首日时点数 ----------
     first_day = ts_o["date"].min()
-    n_first = int((ts_n["date"] == first_day).sum())
     n_first_total = int((ts_o["date"] == first_day).sum())
+    n_first = int((ts_n["date"] == first_day).sum())
     print(f"首个交易日 {first_day.date()} 时点数：原 {n_first_total} / 新 {n_first}（要求 48 且一致）")
     if n_first != 48 or n_first_total != 48:
-        print("❌ 首日时点数不是 48，可能存在额外缺失")
-        return 1
+        return fail("首日时点数不是 48，可能存在额外缺失")
 
-    cols = [c for c in ts_o.columns if c not in ("date", "minute_slot")]
-    cols_n = [c for c in ts_n.columns if c not in ("date", "minute_slot")]
-    miss = set(cols) - set(cols_n)
-    extra = set(cols_n) - set(cols)
-    if miss:
-        print(f"❌ 新运行缺列：{sorted(miss)}")
-        return 1
-    if extra:
-        print(f"❌ 新运行多出列（字段集合必须完全一致）：{sorted(extra)}")
-        return 1
-    common = cols
+    # ---------- 2. 列集合双向相等 ----------
+    cols = [c for c in ts_o.columns if c not in KEY]
+    cols_n = [c for c in ts_n.columns if c not in KEY]
+    if set(cols) != set(cols_n):
+        miss, extra = sorted(set(cols) - set(cols_n)), sorted(set(cols_n) - set(cols))
+        return fail(f"ts_stats 列集合不一致：缺 {miss} / 多 {extra}")
 
-    m = ts_o[key + common].merge(ts_n[key + common], on=key, suffixes=("_o", "_n"))
-    assert len(m) == len(ts_o)
+    m = ts_o[KEY + cols].merge(ts_n[KEY + cols], on=KEY, suffixes=("_o", "_n"))
+    if len(m) != len(ts_o):
+        return fail(f"merge 后行数 {len(m)} != {len(ts_o)}")
 
-    violations, allowed = [], 0
+    is_first = (m["date"] == first_day).to_numpy()
+    violations: list[str] = []
+    allowed = 0
+
+    # ---------- 3. 逐列三类比较：NaN 模式 / Inf 模式 / 有限值 ----------
     print("\n=== ts_stats 逐格比较 ===")
-    for c in common:
+    for c in cols:
         x = pd.to_numeric(m[f"{c}_o"], errors="coerce").to_numpy(float)
         y = pd.to_numeric(m[f"{c}_n"], errors="coerce").to_numpy(float)
-        is_first = (m["date"] == first_day).to_numpy()
-        nan_x, nan_y = np.isnan(x), np.isnan(y)
-        # --- NaN 模式：唯一允许方向 = 首日 + bucket_migration_rate + 原 NaN -> 新实数 ---
-        if not (nan_x == nan_y).all():
-            orig_nan_new_ok = int((nan_x & ~nan_y).sum())
-            orig_ok_new_nan = int((~nan_x & nan_y).sum())
-            allowed_mask = ((nan_x & ~nan_y & is_first)
-                            if c == "bucket_migration_rate" else np.zeros_like(nan_x))
+        x_nan, y_nan = np.isnan(x), np.isnan(y)
+        x_inf, y_inf = np.isinf(x), np.isinf(y)
+        x_fin, y_fin = np.isfinite(x), np.isfinite(y)
+        n_diff = 0
+
+        # (a) NaN 模式：唯一允许 首日 + migration + 原 NaN → 新**有限**
+        if not np.array_equal(x_nan, y_nan):
+            allowed_mask = (x_nan & y_fin & is_first) if c == MIG else np.zeros_like(x_nan)
             n_allowed = int(allowed_mask.sum())
-            n_illegal_nan = orig_nan_new_ok - n_allowed
+            n_illegal = int((x_nan & ~y_nan).sum()) - n_allowed      # 含 NaN→Inf
+            n_reverse = int((~x_nan & y_nan).sum())
             if n_allowed:
                 allowed += n_allowed
                 if n_allowed != n_first_total:
                     violations.append(
-                        f"{c}: 首日仅 {n_allowed}/{n_first_total} 个时点满足 NaN->实数，其余不合预期")
-            if n_illegal_nan or orig_ok_new_nan:
+                        f"{c}: 首日仅 {n_allowed}/{n_first_total} 个时点满足 NaN→有限实数")
+            if n_illegal or n_reverse:
                 violations.append(
-                    f"{c}: NaN 模式违规（非法 NaN->实数 {n_illegal_nan}，"
-                    f"原实数->新 NaN {orig_ok_new_nan}）")
+                    f"{c}: NaN 模式违规（非法 NaN→非NaN {n_illegal}，原非NaN→新NaN {n_reverse}）")
+            n_diff += n_illegal + n_reverse
 
-        # --- 有限值：任何列任何时点的数值差异都算违规（首日也不例外）---
-        val = np.isfinite(x) & np.isfinite(y)
-        d = np.abs(x[val] - y[val])
-        n_diff = int((d > a.tol).sum())
+        # (b) Inf 模式：必须完全一致（位置与符号）
+        if not np.array_equal(x_inf, y_inf):
+            bad = int((x_inf != y_inf).sum())
+            violations.append(f"{c}: Inf 模式不一致 {bad} 处（含 有限→Inf 或 Inf→有限）")
+            n_diff += bad
+        elif x_inf.any():
+            sign_bad = int((np.signbit(x) != np.signbit(y))[x_inf].sum())
+            if sign_bad:
+                violations.append(f"{c}: Inf 符号不一致 {sign_bad} 处")
+                n_diff += sign_bad
+
+        # (c) 有限值逐格
+        both = x_fin & y_fin
+        d = np.abs(x[both] - y[both])
+        n_val = int((d > a.tol).sum())
         worst = float(d.max()) if d.size else 0.0
-        if n_diff:
-            if c == "bucket_migration_rate":
-                n_first_diff = int((d[is_first[val]] > a.tol).sum())
+        if n_val:
+            if c == MIG:
+                nf = int((d[is_first[both]] > a.tol).sum())
                 violations.append(
-                    f"{c}: {n_diff} 处数值差异（首日 {n_first_diff} 处）max|Δ|={worst:.3e}；"
-                    f"首日只允许 NaN->实数，已存在的实数不得改值")
+                    f"{c}: {n_val} 处数值差异（首日 {nf} 处）max|Δ|={worst:.3e}；"
+                    f"首日只允许 NaN→有限实数，已存在的实数不得改值")
             else:
-                violations.append(f"{c}: {n_diff} 处差异（max|Δ|={worst:.3e}）")
+                violations.append(f"{c}: {n_val} 处差异（max|Δ|={worst:.3e}）")
+            n_diff += n_val
         print(f"  {c:26s} 差异 {n_diff:5d}  max|Δ|={worst:.3e}"
-              + ("  ← 首日迁移率（允许）" if c == "bucket_migration_rate" and n_diff else ""))
+              + ("  ← 首日迁移率（允许部分）" if c == MIG and n_diff else ""))
 
-    # stock_beta
+    # ---------- 4. stock_beta ----------
     print("\n=== stock_beta 逐股比较 ===")
     sb_o = pd.read_parquet(p_o / "stock_beta" / f"block_{ob:05d}.parquet")
     sb_n = pd.read_parquet(p_n / "stock_beta" / f"block_{nb:05d}.parquet")
+    if set(sb_o.columns) != set(sb_n.columns):
+        miss, extra = sorted(set(sb_o.columns) - set(sb_n.columns)), \
+            sorted(set(sb_n.columns) - set(sb_o.columns))
+        return fail(f"stock_beta 列集合不一致：缺 {miss} / 多 {extra}")
     for nm, d_ in (("原", sb_o), ("新", sb_n)):
         if int(d_["symbol"].duplicated().sum()) != 0:
             violations.append(f"stock_beta({nm}) 存在重复 symbol")
             print(f"  ❌ {nm} stock_beta 有重复 symbol")
-    extra_sb = set(sb_n.columns) - set(sb_o.columns)
-    if extra_sb:
-        violations.append(f"stock_beta 多出列：{sorted(extra_sb)}")
     if set(sb_o.symbol) != set(sb_n.symbol):
-        violations.append(f"stock_beta 股票集合不同：仅原 {len(set(sb_o.symbol)-set(sb_n.symbol))} / "
-                          f"仅新 {len(set(sb_n.symbol)-set(sb_o.symbol))}")
-        print("  ❌ 股票集合不同")
+        violations.append(f"stock_beta 股票集合不同：仅原 "
+                          f"{len(set(sb_o.symbol)-set(sb_n.symbol))} / 仅新 "
+                          f"{len(set(sb_n.symbol)-set(sb_o.symbol))}")
     else:
         j = sb_o.merge(sb_n, on="symbol", suffixes=("_o", "_n"))
-        for c in [x for x in sb_o.columns if x != "symbol" and x in sb_n.columns]:
+        for c in [x for x in sb_o.columns if x != "symbol"]:
             x = pd.to_numeric(j[f"{c}_o"], errors="coerce").to_numpy(float)
             y = pd.to_numeric(j[f"{c}_n"], errors="coerce").to_numpy(float)
-            if not (np.isnan(x) == np.isnan(y)).all():
+            if not np.array_equal(np.isnan(x), np.isnan(y)):
                 violations.append(f"stock_beta.{c}: NaN 模式不一致")
                 continue
-            v = np.isfinite(x) & np.isfinite(y)
-            d = np.abs(x[v] - y[v])
+            if not np.array_equal(np.isinf(x), np.isinf(y)):
+                violations.append(f"stock_beta.{c}: Inf 模式不一致")
+                continue
+            both = np.isfinite(x) & np.isfinite(y)
+            d = np.abs(x[both] - y[both])
             if d.size and float(d.max()) > a.tol:
                 violations.append(f"stock_beta.{c}: max|Δ|={float(d.max()):.3e}")
-        print(f"  {len(sb_o)} 只 / {len(sb_o.columns)} 列 已比较")
+        print(f"  {len(sb_o)} 只 / {len(sb_o.columns)} 列 已比较（列集合双向一致）")
 
-    # beta_hist
+    # ---------- 5. beta_hist ----------
     print("\n=== beta_hist 数组比较 ===")
     with np.load(p_o / "beta_hist" / f"block_{ob:05d}.npz") as zo, \
          np.load(p_n / "beta_hist" / f"block_{nb:05d}.npz") as zn:
         extra_k = set(zn.files) - set(zo.files) - {"run_id"}
-        if extra_k:
-            violations.append(f"beta_hist 多出数组：{sorted(extra_k)}")
+        miss_k = set(zo.files) - set(zn.files) - {"run_id"}
+        if extra_k or miss_k:
+            violations.append(f"beta_hist 数组集合不一致：缺 {sorted(miss_k)} / 多 {sorted(extra_k)}")
         for k in ("years", "hist", "yint", "yfloat", "edges"):
             x, y = zo[k], zn[k]
-            if x.shape != y.shape:
-                violations.append(f"beta_hist.{k}: 形状 {x.shape} vs {y.shape}")
-                continue
-            d = np.abs(x.astype(np.float64) - y.astype(np.float64))
-            worst = float(d.max()) if d.size else 0.0
-            print(f"  {k:8s} max|Δ|={worst:.3e}")
-            if worst > a.tol:
-                violations.append(f"beta_hist.{k}: max|Δ|={worst:.3e}")
+            same = arrays_equal(x, y)
+            print(f"  {k:8s} {'一致' if same else '不一致'}")
+            if not same:
+                violations.append(f"beta_hist.{k}: 数组不一致（含 Inf/NaN 与形状）")
 
     print("\n=== 结论 ===")
-    print(f"允许的差异格数（首日迁移率 NaN->实数）：{allowed}")
+    print(f"允许的差异格数（首日迁移率 NaN→有限实数）：{allowed}")
     if violations:
         print(f"❌ 违规 {len(violations)} 项：")
         for v in violations[:12]:
             print("   -", v)
         return 1
-    print("✅ 除首日迁移率外，全部字段逐格一致；首日 48 时点齐全")
+    print("✅ 除首日迁移率 NaN→有限实数外，全部字段逐格一致；首日 48 时点齐全")
     return 0
 
 

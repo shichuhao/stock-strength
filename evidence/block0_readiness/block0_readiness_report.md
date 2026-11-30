@@ -103,33 +103,41 @@ $PY backtest_runner.py --stage run \
 
 ## 七、Block 1 的验收口径（已备好比较器）
 
-`compare_block1_rerun.py` 已按你的意见收紧，并跑完 E–J 反证（`test_compare_rerun.py`，**6/6 通过**）：
+`compare_block1_rerun.py` 已按第二轮意见重写，并跑完 E–O 共 11 项反证（**11/11**）。
 
-| 编号 | 构造 | 期望 | 实际 |
-|---|---|---|---|
-| E | 首日原 NaN → 新实数（48 时点） | PASS | ✅ rc=0，允许差异 48 |
-| F | 首日原实数 0.50 → 新实数 0.55 | FAIL | ✅ rc=1，`48 处数值差异（首日 48 处）` |
-| G | 首日原实数 → 新 NaN | FAIL | ✅ rc=1，`原实数->新 NaN 48` |
-| H | 非首日迁移率被填 | FAIL | ✅ rc=1，`2736 处数值差异（首日 0 处）` |
-| I | 新 ts_stats 多出 `ic_EXTRA_h5` | FAIL | ✅ rc=1，`新运行多出列：['ic_EXTRA_h5']` |
-| J | 新 stock_beta 重复 symbol | FAIL | ✅ rc=1，`stock_beta(新) 存在重复 symbol` |
+### 本轮补齐的四处边界
 
-本轮相对上一版收紧的四处：
+| 编号 | 漏洞 | 修法 |
+|---|---|---|
+| A | `nan_x & ~nan_y` 把 ±Inf 也当成合法目标 | 允许掩码改为 `nan_x & np.isfinite(y) & is_first` |
+| B | `isfinite(x) & isfinite(y)` 让「0.5 → Inf」两边都不进检查 | 新增 **Inf 模式**比较：位置必须一致，且符号必须一致 |
+| C | 只查 stock_beta 是否多出列，不查缺列 | 列集合**双向**比较（`ts_stats` 同样双向） |
+| D | 只用集合比主键，重复项被集合吞掉 | 先各自检查 `duplicated(["date","minute_slot"]) == 0`，再比行数与键集合 |
 
-1. **允许范围**：过去"首日所有有限值差异"都放行 → 现在只放行 `原 NaN → 新实数`；
-   首日已存在的实数一旦改值即为违规（F 验证）。
-2. **首日完整性**：不再只数 48 行，而是要求**首日全部 48 个时点**都满足 NaN→实数模式。
-3. **字段集合**：新数据多出列直接拒绝（I 验证）；`stock_beta`、`beta_hist` 同样校验多出列/数组。
-4. **重复主键**：两侧 `stock_beta` 的 `symbol` 均不得重复（J 验证）。
+另：`beta_hist` 数组改用 `np.array_equal(..., equal_nan=True)`，`NaN==NaN` 视为相同、`+Inf` 与 `-Inf` 视为不同，避免 `inf - inf = nan` 让比较失效。
 
-规则总结：**除首日 `bucket_migration_rate` 由 NaN 变实数外，任何字段、任何时点、任何数值差异都算违规。**
+### 反证矩阵（E–O）
 
-用法（Block 1 完成后）：
-```bash
-python compare_block1_rerun.py \
-  --orig output/formal_trial_block1 --orig-block 0 \
-  --new  output/run_120d           --new-block 1
-```
+| 编号 | 构造 | 期望 | 实际 | 命中信息 |
+|---|---|---|---|---|
+| E | 首日原 NaN → 新有限实数（48 时点） | PASS | ✅ | 允许差异 48 |
+| F | 首日原实数 0.50 → 新 0.55 | FAIL | ✅ | `48 处数值差异（首日 48 处）` |
+| G | 首日原实数 → 新 NaN | FAIL | ✅ | `原非NaN→新NaN 48` |
+| H | 非首日迁移率被填 | FAIL | ✅ | `2736 处（首日 0 处）` |
+| I | 新 ts_stats 多出 `ic_EXTRA_h5` | FAIL | ✅ | `列集合不一致：多 ['ic_EXTRA_h5']` |
+| J | 新 stock_beta 重复 symbol | FAIL | ✅ | `stock_beta(新) 存在重复 symbol` |
+| K | 首日原 NaN → 新 **+Inf** | FAIL | ✅ | `NaN 模式违规（非法 NaN→非NaN 48）` + `Inf 模式不一致 48 处`；**allowed=0** |
+| L | `ic_Strength_h5` 某格有限 → **+Inf** | FAIL | ✅ | `Inf 模式不一致 1 处` |
+| M | 新 stock_beta 删除 `beta_std` | FAIL | ✅ | `列集合不一致：缺 ['beta_std']` |
+| N | 新 ts_stats 重复主键 | FAIL | ✅ | `存在重复主键 (date, minute_slot)：1 行` |
+| O | `beta_hist.yfloat` 出现 Inf | FAIL | ✅ | `数组不一致（含 Inf/NaN 与形状）` |
+
+K 的关键点：它同时被两条规则拦住，且**允许差异计数为 0**（E 是 48），
+说明 `NaN → Inf` 没有被误算进"允许"里——这正是 A 项修复要保证的。
+
+### 规则总结
+
+**除 block 首日 `bucket_migration_rate` 由 NaN 变为有限实数外，任何字段、任何时点、任何数值差异（含 ±Inf 与 NaN 模式）都算违规。**
 
 ## 八、本轮未做的事
 
