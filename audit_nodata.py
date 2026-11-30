@@ -43,6 +43,7 @@ def parse_args():
     ap.add_argument("--meta", default=None)
     ap.add_argument("--benchmark", default=None)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--block-index", type=int, default=0, help="要审计的块号（默认 0）")
     ap.add_argument("--out-csv", default=None)
     return ap.parse_args()
 
@@ -151,12 +152,19 @@ def main() -> int:
             raise SystemExit(f"缺文件：{p}")
 
     man = json.loads((ev / "manifest.json").read_text(encoding="utf-8"))
-    ck = [json.loads(x) for x in (ev / "checkpoint.jsonl").read_text(encoding="utf-8").splitlines()
-          if x.strip()][0]
+    ck_all = [json.loads(x) for x in (ev / "checkpoint.jsonl").read_text(encoding="utf-8")
+              .splitlines() if x.strip()]
+    BI = int(a.block_index)
+    ck = next((c for c in ck_all if int(c["block"]) == BI), None)
+    if ck is None:
+        raise SystemExit(f"checkpoint 中没有 block {BI} 的记录（已有块："
+                         f"{[c['block'] for c in ck_all]}）")
     fp = man["fingerprint"]
     snap = pd.read_parquet(ev / "state" / "universe.parquet")
     uni = R.load_universe()
-    sb = pd.read_parquet(ev / "blocks" / "stock_beta" / "block_00000.parquet", columns=["sidx"])
+    BI = int(a.block_index)
+    sb = pd.read_parquet(ev / "blocks" / "stock_beta" / f"block_{BI:05d}.parquet",
+                         columns=["sidx"])
 
     # ---- 逐行身份映射校验：只比 sidx 不够，必须 sidx+symbol+exchange 全部逐行相等 ----
     if len(uni) != len(snap):
@@ -181,7 +189,10 @@ def main() -> int:
     bts, bew = R.load_benchmark()
     step = int(fp["ic_step_min"])
     nslot = R.N_MIN // step
-    blk = [pd.Timestamp(d) for d in man["trading_days"]]
+    # 多块 manifest：必须按 --block-index 切出该块的交易日窗口
+    # （此前取全部交易日当窗口，导致重放窗口与运行期不一致）
+    bd_len = int(fp["block_days"])
+    blk = [pd.Timestamp(d) for d in man["trading_days"][BI * bd_len:(BI + 1) * bd_len]]
     gpos = int(np.searchsorted(cal, np.datetime64(blk[0].date(), "D")))
     win_los_ns = [np.datetime64(cal[0 if m == 0 else max(0, gpos - int(fp["pad_days"]) * m)], "ns")
                   for m in R.WARM_TIERS]
@@ -226,7 +237,8 @@ def main() -> int:
     hits = re.findall(r"无数据原因：([^\n]+)", log_txt)
     exp: dict[str, int] = {}
     if hits:
-        for kv in hits[-1].split(","):
+        picked = hits[BI] if BI < len(hits) else hits[-1]
+        for kv in picked.split(","):
             k, _, v = kv.strip().partition("=")
             if k and v.strip().isdigit():
                 exp[k] = int(v.strip())

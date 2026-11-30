@@ -51,6 +51,11 @@ def build_new(name: str, orig: Path, **kw) -> Path:
     for sub, ext in (("ts_stats", "parquet"), ("stock_beta", "parquet"), ("beta_hist", "npz")):
         shutil.copy2(d / "blocks" / sub / f"block_00000.{ext}",
                      d / "blocks" / sub / f"block_00001.{ext}")
+    # 新运行的第 2 块：块号标签必须是 1（循环结束后统一改，避免读尚未复制的文件）
+    q = d / "blocks" / "stock_beta" / "block_00001.parquet"
+    sb = pd.read_parquet(q)
+    sb["block"] = 1
+    sb.to_parquet(q, index=False)
     if kw.get("fill_first") is not None:
         p = d / "blocks" / "ts_stats" / "block_00001.parquet"
         ts = pd.read_parquet(p)
