@@ -1,0 +1,8 @@
+  ✅ U stock_beta 两侧同列均非数值: rc=1 期望FAIL | - stock_beta.beta_mean: 非数值列，拒绝以 NaN 方式放过
+  ✅ V 非首日 +Inf -> -Inf: rc=1 期望FAIL | - bucket_migration_rate: 非首日不一致（NaN 0 / Inf 位置 0 / Inf 符号 1 / 数值 0，max|Δ|=0.000e+00）
+
+================ 结论 ================
+  PASS U stock_beta 两侧同列均非数值          rc=1  - stock_beta.beta_mean: 非数值列，拒绝以 NaN 方式放过
+  PASS V 非首日 +Inf -> -Inf             rc=1  - bucket_migration_rate: 非首日不一致（NaN 0 / Inf 位置 0 / Inf 符号 1 / 数值 0，max|Δ|=0.000e+00）
+
+ALL CASES PASS（2/2）

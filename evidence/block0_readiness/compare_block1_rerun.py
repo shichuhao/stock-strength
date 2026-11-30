@@ -133,21 +133,24 @@ def main() -> int:
                 violations.append(
                     f"{c}: 新连续运行首日仅 {n_new_fin}/48 个迁移率为有限实数"
                     f"（应从 Block 0 继承分组状态；异常值：{'、'.join(kinds) or '非有限'}）")
-            # 非首日必须逐格一致（NaN / Inf / 数值）
+            # 非首日必须逐格一致（NaN / Inf 位置与符号 / 数值）
             nm_bad = int((x_nan != y_nan)[off_first].sum())
-            inf_bad = int((x_inf != y_inf)[off_first].sum())
+            inf_pos_bad = int((x_inf != y_inf)[off_first].sum())
+            both_inf = x_inf & y_inf & off_first
+            inf_sign_bad = int((np.signbit(x) != np.signbit(y))[both_inf].sum())
             both = x_fin & y_fin & off_first
             dv = np.abs(x[both] - y[both])
             nv = int((dv > a.tol).sum())
             worst_off = float(dv.max()) if dv.size else 0.0
-            if nm_bad or inf_bad or nv:
+            if nm_bad or inf_pos_bad or inf_sign_bad or nv:
                 violations.append(
-                    f"{c}: 非首日不一致（NaN {nm_bad} / Inf {inf_bad} / 数值 {nv}，"
-                    f"max|Δ|={worst_off:.3e}）")
-            if n_orig_nan == 48 and n_new_fin == 48 and not (nm_bad or inf_bad or nv):
+                    f"{c}: 非首日不一致（NaN {nm_bad} / Inf 位置 {inf_pos_bad} / "
+                    f"Inf 符号 {inf_sign_bad} / 数值 {nv}，max|Δ|={worst_off:.3e}）")
+            if (n_orig_nan == 48 and n_new_fin == 48
+                    and not (nm_bad or inf_pos_bad or inf_sign_bad or nv)):
                 allowed += 48
             print(f"  {c:26s} 首日 原NaN {n_orig_nan}/48 → 新有限 {n_new_fin}/48"
-                  f"  非首日差异 {nm_bad + inf_bad + nv}")
+                  f"  非首日差异 {nm_bad + inf_pos_bad + inf_sign_bad + nv}")
             continue
 
         # ===== 其余列：NaN / Inf / 有限值全量严格比较 =====
@@ -192,6 +195,10 @@ def main() -> int:
     else:
         j = sb_o.merge(sb_n, on="symbol", suffixes=("_o", "_n"))
         for c in [x for x in sb_o.columns if x != "symbol"]:
+            if not (pd.api.types.is_numeric_dtype(sb_o[c])
+                    and pd.api.types.is_numeric_dtype(sb_n[c])):
+                violations.append(f"stock_beta.{c}: 非数值列，拒绝以 NaN 方式放过")
+                continue
             x = pd.to_numeric(j[f"{c}_o"], errors="coerce").to_numpy(float)
             y = pd.to_numeric(j[f"{c}_n"], errors="coerce").to_numpy(float)
             if not np.array_equal(np.isnan(x), np.isnan(y)):
