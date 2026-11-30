@@ -135,6 +135,23 @@ $PY backtest_runner.py --stage run \
 K 的关键点：它同时被两条规则拦住，且**允许差异计数为 0**（E 是 48），
 说明 `NaN → Inf` 没有被误算进"允许"里——这正是 A 项修复要保证的。
 
+### 第三轮补齐：stock_beta 的 Inf 符号 + 非数值列
+
+| 编号 | 漏洞 | 修法 |
+|---|---|---|
+| E | `stock_beta` 只比 Inf 位置，不比符号（`+Inf → -Inf` 可能放行） | 增加 `np.signbit` 比较，符号不一致即违规 |
+| F | `pd.to_numeric(errors="coerce")` 会把脏值静默变成 NaN | 数值列先做 `is_numeric_dtype` 判定，非数值列直接拒绝，不进入 NaN 比较 |
+
+反证（`test_compare_inf.py`，**3/3**）：
+
+| 编号 | 构造 | 实际 |
+|---|---|---|
+| P | `stock_beta.beta_mean` 原 **+Inf** → 新 **-Inf** | ✅ `Inf 符号不一致（+Inf vs -Inf）` |
+| Q | 原 **-Inf** → 新 **+Inf** | ✅ `Inf 符号不一致（+Inf vs -Inf）` |
+| R | 两侧新增非数值列 `note_col` | ✅ `非数值列`（未被 coerce 成 NaN 放过） |
+
+回归：E–O 仍 **11/11** 通过（改动未破坏既有规则）。
+
 ### 规则总结
 
 **除 block 首日 `bucket_migration_rate` 由 NaN 变为有限实数外，任何字段、任何时点、任何数值差异（含 ±Inf 与 NaN 模式）都算违规。**

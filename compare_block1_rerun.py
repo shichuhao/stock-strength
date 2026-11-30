@@ -103,6 +103,12 @@ def main() -> int:
     # ---------- 3. 逐列三类比较：NaN 模式 / Inf 模式 / 有限值 ----------
     print("\n=== ts_stats 逐格比较 ===")
     for c in cols:
+        if not (pd.api.types.is_numeric_dtype(ts_o[c])
+                and pd.api.types.is_numeric_dtype(ts_n[c])):
+            violations.append(f"{c}: 非数值列（类型 {ts_o[c].dtype}/{ts_n[c].dtype}），"
+                              f"拒绝以 NaN 方式放过")
+            print(f"  {c:26s} ❌ 非数值列")
+            continue
         x = pd.to_numeric(m[f"{c}_o"], errors="coerce").to_numpy(float)
         y = pd.to_numeric(m[f"{c}_n"], errors="coerce").to_numpy(float)
         x_nan, y_nan = np.isnan(x), np.isnan(y)
@@ -173,13 +179,21 @@ def main() -> int:
     else:
         j = sb_o.merge(sb_n, on="symbol", suffixes=("_o", "_n"))
         for c in [x for x in sb_o.columns if x != "symbol"]:
+            if not (pd.api.types.is_numeric_dtype(sb_o[c])
+                    and pd.api.types.is_numeric_dtype(sb_n[c])):
+                violations.append(f"stock_beta.{c}: 非数值列，拒绝以 NaN 方式放过")
+                continue
             x = pd.to_numeric(j[f"{c}_o"], errors="coerce").to_numpy(float)
             y = pd.to_numeric(j[f"{c}_n"], errors="coerce").to_numpy(float)
             if not np.array_equal(np.isnan(x), np.isnan(y)):
                 violations.append(f"stock_beta.{c}: NaN 模式不一致")
                 continue
-            if not np.array_equal(np.isinf(x), np.isinf(y)):
+            inf_x, inf_y = np.isinf(x), np.isinf(y)
+            if not np.array_equal(inf_x, inf_y):
                 violations.append(f"stock_beta.{c}: Inf 模式不一致")
+                continue
+            if inf_x.any() and not np.array_equal(np.signbit(x[inf_x]), np.signbit(y[inf_x])):
+                violations.append(f"stock_beta.{c}: Inf 符号不一致（+Inf vs -Inf）")
                 continue
             both = np.isfinite(x) & np.isfinite(y)
             d = np.abs(x[both] - y[both])

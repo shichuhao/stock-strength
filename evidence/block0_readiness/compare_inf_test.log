@@ -1,0 +1,10 @@
+  ✅ P 原 +Inf -> 新 -Inf: rc=1 期望FAIL | - stock_beta.beta_mean: Inf 符号不一致（+Inf vs -Inf）
+  ✅ Q 原 -Inf -> 新 +Inf: rc=1 期望FAIL | - stock_beta.beta_mean: Inf 符号不一致（+Inf vs -Inf）
+  ✅ R 新增非数值列 note_col: rc=1 期望FAIL | note_col                   ❌ 非数值列
+
+================ 结论 ================
+  PASS P 原 +Inf -> 新 -Inf         rc=1  - stock_beta.beta_mean: Inf 符号不一致（+Inf vs -Inf）
+  PASS Q 原 -Inf -> 新 +Inf         rc=1  - stock_beta.beta_mean: Inf 符号不一致（+Inf vs -Inf）
+  PASS R 新增非数值列 note_col          rc=1  note_col                   ❌ 非数值列
+
+ALL CASES PASS（3/3）
