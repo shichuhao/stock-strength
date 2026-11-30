@@ -1,0 +1,8 @@
+[23:32:30] === backtest_runner v2.8 sha=71c8bd0deea81182 stage=finalize ===
+[23:32:30] 区间 2026-04-27~2026-10-23: 120 交易日 -> 2 块 (block=60, pad=40, ic_step=5, stocks=5468, workers=1)
+[23:32:30]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.4s
+[23:32:31]   全局 seen 与 2 个块级 OR 完全相等（双向校验通过）
+[23:32:31]   完整性校验通过：2 块、120 交易日、5760 行，三类文件全部实读、网格与 run_id 一致、无缺无重无残留
+[23:32:31]   写出 output\run_120d\_final_tmp\summary.md
+[23:32:31]   final/ 已切换完成（8 个文件）（首次生成）
+[23:32:31]   各块进程树峰值 RSS：max 2.06 GB，median 2.05 GB
