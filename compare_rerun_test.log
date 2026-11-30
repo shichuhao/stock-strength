@@ -1,23 +1,23 @@
-  ✅ E 首日 NaN->实数: rc=0 期望PASS | ✅ 除首日迁移率 NaN→有限实数外，全部字段逐格一致；首日 48 时点齐全
+  ✅ E 首日 NaN->实数: rc=0 期望PASS | ✅ 首日迁移率 48 个时点全部由 NaN 变为有限实数；其余字段逐格一致
   ✅ F 首日实数改值: rc=1 期望FAIL | ❌ 违规 1 项：
-  ✅ G 首日实数->NaN: rc=1 期望FAIL | ❌ 违规 1 项：
-  ✅ H 非首日迁移率变化: rc=1 期望FAIL | ❌ 违规 2 项：
+  ✅ G 首日实数->NaN: rc=1 期望FAIL | ❌ 违规 2 项：
+  ✅ H 非首日迁移率变化: rc=1 期望FAIL | ❌ 违规 1 项：
   ✅ I 新文件多出统计列: rc=1 期望FAIL | ❌ ts_stats 列集合不一致：缺 [] / 多 ['ic_EXTRA_h5']
   ✅ J stock_beta 重复 symbol: rc=1 期望FAIL |   ❌ 新 stock_beta 有重复 symbol
-  ✅ K 首日 NaN->+Inf: rc=1 期望FAIL | ❌ 违规 2 项：
+  ✅ K 首日 NaN->+Inf: rc=1 期望FAIL | ❌ 违规 1 项：
   ✅ L ic_Strength_h5 有限->+Inf: rc=1 期望FAIL | ❌ 违规 1 项：
   ✅ M stock_beta 缺一列: rc=1 期望FAIL | ❌ stock_beta 列集合不一致：缺 ['beta_std'] / 多 []
   ✅ N ts_stats 重复主键: rc=1 期望FAIL | ❌ 新 ts_stats 存在重复主键 (date, minute_slot)：1 行
   ✅ O beta_hist yfloat 出现 Inf: rc=1 期望FAIL | ❌ 违规 1 项：
 
 ================ 反证结论 ================
-  PASS E 首日 NaN->实数                 rc=0  ✅ 除首日迁移率 NaN→有限实数外，全部字段逐格一致；首日 48 时点齐全
+  PASS E 首日 NaN->实数                 rc=0  ✅ 首日迁移率 48 个时点全部由 NaN 变为有限实数；其余字段逐格一致
   PASS F 首日实数改值                     rc=1  ❌ 违规 1 项：
-  PASS G 首日实数->NaN                  rc=1  ❌ 违规 1 项：
-  PASS H 非首日迁移率变化                   rc=1  ❌ 违规 2 项：
+  PASS G 首日实数->NaN                  rc=1  ❌ 违规 2 项：
+  PASS H 非首日迁移率变化                   rc=1  ❌ 违规 1 项：
   PASS I 新文件多出统计列                   rc=1  ❌ ts_stats 列集合不一致：缺 [] / 多 ['ic_EXTRA_h5']
   PASS J stock_beta 重复 symbol       rc=1    ❌ 新 stock_beta 有重复 symbol
-  PASS K 首日 NaN->+Inf               rc=1  ❌ 违规 2 项：
+  PASS K 首日 NaN->+Inf               rc=1  ❌ 违规 1 项：
   PASS L ic_Strength_h5 有限->+Inf    rc=1  ❌ 违规 1 项：
   PASS M stock_beta 缺一列             rc=1  ❌ stock_beta 列集合不一致：缺 ['beta_std'] / 多 []
   PASS N ts_stats 重复主键              rc=1  ❌ 新 ts_stats 存在重复主键 (date, minute_slot)：1 行

@@ -1,0 +1,8 @@
+  ✅ S 两侧首日均为 NaN: rc=1 期望FAIL |    - bucket_migration_rate: 新连续运行首日仅 0/48 个迁移率为有限实数（应从 Block 0 继承分组状态；异常值：NaN 48）
+  ✅ T 两侧首日均为有限值: rc=1 期望FAIL |    - bucket_migration_rate: 原独立运行首日仅 0/48 个迁移率为 NaN（预期全部 NaN：独立运行没有前序分组状态）
+
+================ 结论 ================
+  PASS S 两侧首日均为 NaN             rc=1     - bucket_migration_rate: 新连续运行首日仅 0/48 个迁移率为有限实数（应从 Block 0 继承分组状态；异常值：NaN 48）
+  PASS T 两侧首日均为有限值              rc=1     - bucket_migration_rate: 原独立运行首日仅 0/48 个迁移率为 NaN（预期全部 NaN：独立运行没有前序分组状态）
+
+ALL CASES PASS（2/2）
