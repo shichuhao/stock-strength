@@ -1,0 +1,7 @@
+[19:19:44] === backtest_runner v2.8 sha=71c8bd0deea81182 stage=plan ===
+[19:19:44] 区间 2026-04-27~2026-10-23: 120 交易日 -> 2 块 (block=60, pad=40, ic_step=5, stocks=5468, workers=1)
+[19:19:45]   数据清单：10664 个文件（HF 5468 / GAP 5196），43.93 GB，sha=63db06782b0a40cf，完整清单已写入 source_data_manifest.json，耗时 0.9s
+[19:20:10]   探针: 15/20 有效，1247.4 ms/股票·块
+[19:20:10]   预估: 10936 股票·块 / 1 进程 ≈ 3.79 小时
+[19:20:10]   内存：估算主进程峰值 1.38 GB（需 memtest 实测确认）
+[19:20:10]   manifest -> output\plan_120d\manifest.json（run_id=669f675d679f）
