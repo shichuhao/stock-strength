@@ -1,0 +1,16 @@
+  ✅ E 首日 NaN->实数: rc=0 期望PASS | ✅ 除首日迁移率外，全部字段逐格一致；首日 48 时点齐全
+  ✅ F 首日实数改值: rc=1 期望FAIL |    - bucket_migration_rate: 48 处数值差异（首日 48 处）max|Δ|=5.000e-02；首日只允许 NaN->实数，已存在的
+  ✅ G 首日实数->NaN: rc=1 期望FAIL |    - bucket_migration_rate: NaN 模式违规（非法 NaN->实数 0，原实数->新 NaN 48）
+  ✅ H 非首日迁移率变化: rc=1 期望FAIL |    - bucket_migration_rate: 2736 处数值差异（首日 0 处）max|Δ|=3.949e-01；首日只允许 NaN->实数，已存在
+  ✅ I 新文件多出统计列: rc=1 期望FAIL | ❌ 新运行多出列（字段集合必须完全一致）：['ic_EXTRA_h5']
+  ✅ J stock_beta 重复 symbol: rc=1 期望FAIL |    - stock_beta(新) 存在重复 symbol
+
+================ 反证结论 ================
+  PASS E 首日 NaN->实数             rc=0  ✅ 除首日迁移率外，全部字段逐格一致；首日 48 时点齐全
+  PASS F 首日实数改值                 rc=1     - bucket_migration_rate: 48 处数值差异（首日 48 处）max|Δ|=5.000e-02；首日只允许 NaN->实数，已存在的实数不得改值
+  PASS G 首日实数->NaN              rc=1     - bucket_migration_rate: NaN 模式违规（非法 NaN->实数 0，原实数->新 NaN 48）
+  PASS H 非首日迁移率变化               rc=1     - bucket_migration_rate: 2736 处数值差异（首日 0 处）max|Δ|=3.949e-01；首日只允许 NaN->实数，已存在的实数不得改值
+  PASS I 新文件多出统计列               rc=1  ❌ 新运行多出列（字段集合必须完全一致）：['ic_EXTRA_h5']
+  PASS J stock_beta 重复 symbol   rc=1     - stock_beta(新) 存在重复 symbol
+
+ALL CASES PASS（6/6）
