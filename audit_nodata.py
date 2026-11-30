@@ -219,10 +219,20 @@ def main() -> int:
 
     print("\n=== 原因分布（直接调用执行器判定）===")
     print(df["reason"].value_counts().to_string())
-    exp = {"no_sampled_bar_in_block": 259, "signals_empty": 6, "no_bars": 4}
     got = {k: int(v) for k, v in df["reason"].value_counts().items()}
-    ok = (got == exp) and len(df) == 269
-    print(f"运行期日志：{exp}")
+    # 期望值取自本次运行的 run.log（不同块分布本就不同，不能硬编码）
+    import re
+    log_txt = (ev / "run.log").read_text(encoding="utf-8", errors="replace")
+    hits = re.findall(r"无数据原因：([^\n]+)", log_txt)
+    exp: dict[str, int] = {}
+    if hits:
+        for kv in hits[-1].split(","):
+            k, _, v = kv.strip().partition("=")
+            if k and v.strip().isdigit():
+                exp[k] = int(v.strip())
+    exp_total = int(ck["n_nodata"])
+    ok = (got == exp) and len(df) == exp_total
+    print(f"运行日志期望：{exp}（合计 {exp_total}）")
     print(f"复现一致：{ok}（重放 {len(df)} 只）")
 
     print("\n=== 细分原因 ===")

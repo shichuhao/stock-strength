@@ -1,0 +1,39 @@
+repo     = D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength
+evidence = D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\run_120d
+HF=O:\data\hf-ashare-1min\data\stock_1m
+GAP=O:\data\hf-ashare-1min-gap
+bench=D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\output\benchmark_minute_v2.parquet
+身份映射校验通过：sidx / symbol / exchange 三者逐行相等（5468 行）
+股票池 5468 / 有效 5211 / 无数据 257 / checkpoint n_ok=5211
+
+写出 output\run_120d\nodata_audit.csv
+
+=== 原因分布（直接调用执行器判定）===
+reason
+no_sampled_bar_in_block    249
+no_bars                      4
+signals_empty                4
+运行日志期望：{'no_sampled_bar_in_block': 249, 'signals_empty': 4, 'no_bars': 4}（合计 257）
+复现一致：True（重放 257 只）
+
+=== 细分原因 ===
+fine_reason
+no_sampled_bar_in_block        249
+no_bars_at_all                   4
+bars_but_zero_valid_minutes      4
+
+=== 辅助诊断量（不得为空）===
+  bars           非空 257/257
+  valid_bars     非空 257/257
+  sig_rows       非空 257/257
+  sampled_rows   非空 257/257
+  finite_beta    非空 257/257
+
+=== 按 universe_status ===
+universe_status            D
+reason                      
+no_bars                    4
+no_sampled_bar_in_block  249
+signals_empty              4
+
+全部 last_timestamp 早于块起点：True
