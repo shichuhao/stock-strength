@@ -1,0 +1,7 @@
+{
+  "need": 2359670784.0,
+  "min_avail_required": 2564859547.826087,
+  "avail": 6038024192.0,
+  "worker_rss": 375869440.0,
+  "guard_function": "mem_budget()"
+}

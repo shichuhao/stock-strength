@@ -1,0 +1,42 @@
+股票池 5468 / 有效 5199 / 无数据 269 / checkpoint n_ok=5199
+
+=== 原因分布（直接调用执行器判定）===
+reason
+no_sampled_bar_in_block    259
+signals_empty                6
+no_bars                      4
+运行期日志：{'no_sampled_bar_in_block': 259, 'signals_empty': 6, 'no_bars': 4}
+复现一致：True（重放 269 只）
+
+=== 按 universe_status 分组 ===
+universe_status            D   L
+reason                          
+no_bars                    4   0
+no_sampled_bar_in_block  248  11
+signals_empty              6   0
+
+=== 数据是否在块起点前结束 ===
+last_ts_before_block     True
+reason                       
+no_bars                     4
+no_sampled_bar_in_block   259
+signals_empty               6
+
+=== 非 D 状态无数据：11 只 ===
+symbol exchange listing_date      last_timestamp  records  hf_exists  gap_exists  max_n_pre  last_ts_before_block                  reason
+000004       SZ   1990-12-01 2026-07-13 15:00:00   962170       True       False       4522                  True no_sampled_bar_in_block
+002808       SZ   2016-08-12 2026-07-13 15:00:00   575122       True       False       3570                  True no_sampled_bar_in_block
+002898       SZ   2017-09-12 2026-07-16 15:00:00   511257       True       False       3570                  True no_sampled_bar_in_block
+300029       SZ   2009-12-25 2026-07-09 15:00:00   961686       True       False       3570                  True no_sampled_bar_in_block
+600193       SH   1999-05-27 2026-06-29 15:00:00   937249       True       False       3570                  True no_sampled_bar_in_block
+600421       SH   2004-06-07 2026-06-23 09:30:00   958457       True       False       3570                  True no_sampled_bar_in_block
+600599       SH   2001-08-28 2026-06-23 09:30:00   942552       True       False       3570                  True no_sampled_bar_in_block
+600608       SH   1992-03-27 2026-06-29 15:00:00   961098       True       False       3570                  True no_sampled_bar_in_block
+600636       SH   1993-03-16 2026-06-26 15:00:00   955084       True       False       3570                  True no_sampled_bar_in_block
+600696       SH   1993-12-06 2026-06-26 15:00:00   937973       True       False       3570                  True no_sampled_bar_in_block
+605081       SH   2021-02-09 2026-06-30 09:30:00   310743       True       False       3570                  True no_sampled_bar_in_block
+
+=== 结论 ===
+无数据 269 只中：D 状态 258 只、非 D 11 只；块起点前数据已结束 269 只
+hf 文件缺失 0 只；存在 GAP 文件 0 只
+重放异常（本应无数据却算出结果）：0 只

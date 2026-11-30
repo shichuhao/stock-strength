@@ -1,0 +1,28 @@
+{
+  "n_samp": 2880,
+  "n_stk": 5468,
+  "estimate_total": 1383801344.0,
+  "est_breakdown": {
+    "W_9col_f32": 566922240,
+    "score_ranks_5_f32": 314956800,
+    "label_rank_1_f32": 62991360,
+    "rank_chunk_f64": 44793856,
+    "chunk_temporaries_f64": 78389248,
+    "bucket_i8": 15747840,
+    "base_overhead": 300000000
+  },
+  "measured_main_peak_rss": 1353523200,
+  "rss_after_W": 752701440,
+  "rss_after": 240214016,
+  "avail_before": 5958610944,
+  "avail_after": 5820805120,
+  "workers": 1,
+  "worker_rss": 375869440.0,
+  "reserve": 600000000.0,
+  "need": 2359670784.0,
+  "limit": 5481922068.4800005,
+  "min_avail_required": 2564859547.826087,
+  "ok": true,
+  "sec_block_stats": 37.37919545173645,
+  "guard_function": "mem_budget()"
+}

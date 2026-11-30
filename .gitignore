@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 output/
+!evidence/
 *.zip
 _patch_*.py
 *.tmp*

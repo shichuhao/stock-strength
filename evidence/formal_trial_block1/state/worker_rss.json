@@ -1,0 +1,15 @@
+{
+  "per_worker_rss": 375869440.0,
+  "tree_peak_rss": 616394752,
+  "main_baseline_rss": 240525312,
+  "workers": 1,
+  "n_jobs": 240,
+  "n_results": 240,
+  "sec": 89.26,
+  "probe_block": "2018-10-11~2019-01-04",
+  "measured_at": "2026-11-29 23:47:56",
+  "block_days": 60,
+  "ic_step_min": 5,
+  "runner_sha": "71c8bd0deea81182",
+  "source_manifest_sha": "63db06782b0a40cf"
+}

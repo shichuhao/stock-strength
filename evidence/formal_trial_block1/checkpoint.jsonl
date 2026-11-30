@@ -1,0 +1,1 @@
+{"run_id": "faee1d5c4a45", "block": 0, "start": "2026-07-24", "end": "2026-10-23", "n_days": 60, "n_ts": 2880, "sec": 2332.77, "state_after": "after_block_00000.npz", "bucket_migration_mean": 0.7878383913565655, "n_ok": 5199, "n_nodata": 269, "n_err": 0, "err_rate": 0.0, "peak_rss": 2006089728, "mem_need": 2359670784}
