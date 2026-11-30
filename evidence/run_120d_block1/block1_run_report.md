@@ -93,3 +93,18 @@
 - `final/`：不存在
 
 证据副本：`evidence/run_120d_block0/`（15 文件）与 `evidence/run_120d_block1/`（13 文件）。
+
+---
+
+## 附：文件计数口径说明（finalize 日志 8 vs `n_files` 7）
+
+finalize 日志写「final/ 已切换完成（8 个文件）」，而 `_final_meta.json` 记 `n_files=7`。
+两者都真实，口径不同：
+
+- **8** = 切换后 `final/` 的**物理文件数**（含 `_final_meta.json` 自身）
+- **7** = 写 meta **之前** tmp 的内容数（代码显式排除 meta 自身）= **6 份交付物 + `_tmp_meta.json`**
+
+**没有文件丢失或多出**，两条记录指向同一个目录。详见 `evidence/run_120d_final/FILES_COUNT_NOTE.md`。
+
+不改执行器的理由：修日志措辞需要变更 runner SHA、作废全部 checkpoint，代价不成立；
+已列为 V2.9 候选改动（`n_files` 定义改为交付物文件数、排除全部元数据文件）。
