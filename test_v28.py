@@ -79,6 +79,44 @@ def cmpdir(a: Path, b: Path) -> tuple[bool, str]:
                 worst = max(worst, d)
                 if d != 0:
                     bad.append(f"{p.name}:{c}:{d:.2e}")
+    # --- NPZ：beta_hist / seen / seen_block（run_id 按设计不同，不参与比较）---
+    for p in sorted((a / "blocks" / "beta_hist").glob("*.npz")):
+        q = b / "blocks" / "beta_hist" / p.name
+        if not q.exists():
+            bad.append(p.name + ":missing")
+            continue
+        with np.load(p) as za, np.load(q) as zb:
+            for k in ("hist", "yint", "yfloat", "years", "edges"):
+                if k not in za.files or k not in zb.files:
+                    bad.append(f"{p.name}:{k}:missing")
+                    continue
+                x, y = za[k], zb[k]
+                if x.shape != y.shape:
+                    bad.append(f"{p.name}:{k}:shape")
+                    continue
+                d = float(np.abs(x.astype(np.float64) - y.astype(np.float64)).max())                     if x.size else 0.0
+                worst = max(worst, d)
+                if d != 0:
+                    bad.append(f"{p.name}:{k}:{d:.2e}")
+    for rel in ["state/seen.npz"] + [f"state/seen_block/{x.name}"
+                                     for x in sorted((a / "state" / "seen_block").glob("*.npz"))]:
+        p, q = a / rel, b / rel
+        if not (p.exists() and q.exists()):
+            bad.append(rel + ":missing")
+            continue
+        with np.load(p) as za, np.load(q) as zb:
+            for k in ("years", "flags"):
+                if k not in za.files:
+                    continue
+                x, y = za[k], zb[k]
+                if x.shape != y.shape:
+                    bad.append(f"{rel}:{k}:shape")
+                    continue
+                d = int(np.abs(x.astype(np.int64) - y.astype(np.int64)).max()) if x.size else 0
+                worst = max(worst, float(d))
+                if d != 0:
+                    bad.append(f"{rel}:{k}:{d}")
+
     for name in ("ic_daily.csv", "group_returns_daily.csv", "migration_daily.csv",
                  "beta_diagnostics.csv", "beta_by_stock_block.csv"):
         p, q = a / "final" / name, b / "final" / name

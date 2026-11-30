@@ -1,17 +1,17 @@
 runner sha256 = 71c8bd0deea81182
 
 === 03 workers=1 正常运行 ===
-  ✅ 03 workers=1 正常: exit=0, 3.7s
+  ✅ 03 workers=1 正常: exit=0, 6.2s
    实际股票池第 2 只 = 000002（后面故障注入用它）
 === 01 workers=1 + 永久 sleep ===
-  ✅ 01 w1 永久卡死有界退出: exit=1, 10.3s（限 45s）, 命中看门狗=True
+  ✅ 01 w1 永久卡死有界退出: exit=1, 10.7s（限 45s）, 命中看门狗=True
 === 02 workers=1 + os._exit ===
-  ✅ 02 w1 os._exit 有界退出: exit=1, 2.1s（限 45s）
+  ✅ 02 w1 os._exit 有界退出: exit=1, 2.6s（限 45s）
 === 04 workers=0 ===
   ✅ 04 workers=0 拒绝: exit=2
 === 05 真超时后 resume ===
   ✅ 05a 干净基线: exit=0
-  ✅ 05b 第一次确实超时失败: exit=1, 10.9s, 看门狗命中=True, checkpoint 1->1（只保留连续完成块）, 注入股票=000004
+  ✅ 05b 第一次确实超时失败: exit=1, 11.3s, 看门狗命中=True, checkpoint 1->1（只保留连续完成块）, 注入股票=000004
   ✅ 05c 第二次真的补跑: exit=0, checkpoint=3, 日志含『本次跑了 2 块』=True
   ✅ 05d resume 与干净运行逐字段一致: max|Δ|=0.000e+00
 === 06/07 全局 seen 多一个/少一个 True ===
@@ -20,12 +20,12 @@ runner sha256 = 71c8bd0deea81182
 
 ================ 结论 ================
 runner sha256 = 71c8bd0deea81182
-  PASS 03 workers=1 正常                exit=0, 3.7s
-  PASS 01 w1 永久卡死有界退出                 exit=1, 10.3s（限 45s）, 命中看门狗=True
-  PASS 02 w1 os._exit 有界退出            exit=1, 2.1s（限 45s）
+  PASS 03 workers=1 正常                exit=0, 6.2s
+  PASS 01 w1 永久卡死有界退出                 exit=1, 10.7s（限 45s）, 命中看门狗=True
+  PASS 02 w1 os._exit 有界退出            exit=1, 2.6s（限 45s）
   PASS 04 workers=0 拒绝                exit=2
   PASS 05a 干净基线                       exit=0
-  PASS 05b 第一次确实超时失败                  exit=1, 10.9s, 看门狗命中=True, checkpoint 1->1（只保留连续完成块）, 注入股票=000004
+  PASS 05b 第一次确实超时失败                  exit=1, 11.3s, 看门狗命中=True, checkpoint 1->1（只保留连续完成块）, 注入股票=000004
   PASS 05c 第二次真的补跑                    exit=0, checkpoint=3, 日志含『本次跑了 2 块』=True
   PASS 05d resume 与干净运行逐字段一致          max|Δ|=0.000e+00
   PASS 07 全局 seen globs_extra         exit=1, 命中双向校验=True

@@ -36,6 +36,25 @@
 
 V2.7 已通过的部分（多 worker 看门狗、ystats 精度、确定性浮点累加、跨年 block、块级 seen、`_final_tmp` 身份、final 故障恢复、A/B 全字段一致）按你的意见**不返工**；本轮日志只使用当前 `71c8bd0deea81182` 的执行器产出，不拿 V2.7 旧日志充当 V2.8 证据。
 
+### 按第八轮建议补强：`cmpdir()` 已覆盖 NPZ
+
+你指出 `cmpdir()` 只比了 ts_stats / stock_beta / 五份 CSV，漏了 beta_hist 与 seen。
+现已在 `test_v28.py` 的 `cmpdir()` 中加入：
+
+- `beta_hist/*.npz` 的 `hist` / `yint` / `yfloat` / `years` / `edges`（跳过 `run_id`）；
+- `state/seen.npz` 与所有 `state/seen_block/*.npz` 的 `years` / `flags`。
+
+并做了**自证**（证明这项检查不是空转）：对 `v28_clean` 的副本分别篡改一处，`cmpdir` 全部报出差异：
+
+| 篡改 | cmpdir 结果 |
+|---|---|
+| 自身比较（未改） | True，`max\|Δ\|=0.000e+00` |
+| `beta_hist.yfloat[0,1] += 1e-6` | False，`yfloat:1.00e-06` |
+| `seen_block.flags[0,0]` 取反 | False，`seen_block…:flags:1` |
+| `seen.npz.flags[1,5]` 取反 | False，`seen.npz:flags:1` |
+
+扩展后重跑 V2.8 十项测试仍 10/10 通过（`05d max\|Δ\|=0.000e+00`），runner SHA 未变（测试脚本改动不影响执行器）。
+
 ---
 
 ## 三、冻结文件
