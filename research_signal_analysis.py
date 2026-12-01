@@ -404,5 +404,61 @@ if EPS.exists():
     w("下一步按你定的顺序：若继续，应做组合层验证与真实成本测算；")
     w("在此之前不谈 16 年全量资源配置。")
 
+# ================= 8. 组合可行性（阶段 A，独立授权后执行） =================
+PF = ROOT / "portfolio_feasibility_results.json"
+if PF.exists():
+    pf = json.loads(PF.read_text(encoding="utf-8"))
+    w("")
+    w("## 八、组合可行性验证（阶段 A）：信号在研究阶段淘汰")
+    w("")
+    w("> 范围：120 日 + 与 §七 相同的 400 只固定样本；非重叠持有；T+1/T+0 双轨；")
+    w("> 流动性、涨跌停、停牌约束；成本与冲击为**假设参数**（非实测费率）。")
+    w("> 预先规定证伪规则：①T+1 净利≤0 → 淘汰；②只有 T+0 为正 → 不构成可行策略；"
+      "③100M 衰减>50% → 容量受限。")
+    w("")
+    w("### 8.1 理论 T+0 多空（A 股不可行，仅作上界）")
+    w("")
+    w("| 持有期 | 非重叠期数 | 毛利/次 | 净利/次 | 多头毛利 | 多头净利 | 换手代理 |")
+    w("|---|---:|---:|---:|---:|---:|---:|")
+    for hh in HORIZONS:
+        kk = f"t0_h{hh.lstrip('h')}"      # HORIZONS 是 "h5"/"h15"…，key 是 t0_h5
+        if kk not in pf:
+            continue
+        vv = pf[kk]
+        w(f"| {hh} | {vv['periods']} | {vv['gross_ls']*1e4:.3f} bp "
+          f"| {vv['net_ls']*1e4:.3f} bp | {vv['gross_long_only']*1e4:.3f} bp "
+          f"| {vv['net_long_only']*1e4:.3f} bp | {vv['turnover_proxy']:.3f} |")
+    w("")
+    w("### 8.2 T+1 现实版（收盘选股、次日收盘平仓）")
+    w("")
+    w("| AUM | 期数 | 毛利/日 | 净利/日 | 冲击 |")
+    w("|---|---:|---:|---:|---:|")
+    for aum in (10, 100, 1000):
+        kk = f"t1_daily_aum{aum}M"
+        if kk not in pf:
+            continue
+        vv = pf[kk]
+        w(f"| {aum}M | {vv['periods']} | {vv['gross_ls']*1e4:.3f} bp | "
+          f"{vv['net_ls']*1e4:.3f} bp | {vv['impact']*1e4:.2f} bp |")
+    w("")
+    w("### 8.3 判定")
+    w("")
+    t1 = pf.get("t1_daily_aum10M", {})
+    t0h5 = pf.get("t0_h5", {})
+    w(f"- **T+1 现实版毛利即为负**（{t1.get('gross_ls', float('nan'))*1e4:.3f} bp/日），"
+      "成本只是把它推得更负 → 反转效应只存在于日内分钟尺度，")
+    w("  A 股 T+1 下无法当日开平仓捕获。**触发规则①**。")
+    w(f"- T+0 理论版 h5 毛利仅 {t0h5.get('gross_ls', float('nan'))*1e4:.3f} bp/次，"
+      f"实际换手代理 {t0h5.get('turnover_proxy', float('nan')):.3f}，")
+    w(f"  假设成本下净利 {t0h5.get('net_ls', float('nan'))*1e4:.1f} bp。**触发规则②**。")
+    w("- 容量：10M→100M 净利衰减约 7%，未触发规则③，但基数已为负，容量分析失去意义。")
+    w("")
+    w("**结论：该信号在 A 股研究阶段淘汰**，不进入完整策略开发、不启动 65 块 / 16 年全量。")
+    w("按预先约定的原则，不为证明其价值而调整参数。")
+    w("")
+    w("**副产品（应写入后续所有分钟级策略的评估清单）**：重叠标签会严重高估短周期收益。")
+    w("§二 的 h5 分组价差（约 3.6 bp/日）基于每分钟重叠标签；"
+      "改为非重叠持仓后，T+0 毛利仅 0.679 bp/次。")
+
 OUT.write_text("\n".join(LINES) + "\n", encoding="utf-8")
 print(f"写出 {OUT}（{len(LINES)} 行）")
