@@ -31,8 +31,9 @@ LAGS = [1, 2, 3, 5, 10, 15, 30, 60]
 HORIZONS = [1, 2, 3, 5, 10, 15, 30, 60]
 SEGMENTS = {
     "开盘 09:31-09:45": (571, 585),
-    "早盘连续 09:46-11:25": (586, 689),
-    "午前收 11:26-11:30": (690, 690),
+    # 配对起点边界：11:25=685 / 11:26=686 / 11:29=689 / 11:30=690
+    "早盘连续 09:46-11:25": (586, 685),
+    "午前收 11:26-11:30": (686, 689),
     "午后开盘 13:01-13:15": (781, 795),
     "午后连续 13:16-14:45": (796, 885),
     "尾盘 14:46-15:00": (886, 900),
@@ -63,7 +64,7 @@ def audit_one(pack: dict) -> dict:
 
     got = R._read_sources(symbol, exchange, lo, hi)
     if got is None:
-        return {"symbol": symbol, "ok": False}
+        return {"symbol": symbol, "ok": False, "fail_reason": "no_source_rows"}
     ts, cl, vo = got
     mod = (ts.astype("datetime64[m]").astype(np.int64) % (24 * 60)).astype(np.int32)
     keep = R._MIN_IDX[np.clip(mod, 0, 24 * 60)] >= 0
@@ -73,12 +74,12 @@ def audit_one(pack: dict) -> dict:
         pd.Timestamp(listing) if listing is not None else pd.Timestamp("1990-01-01"),
         pd.Timestamp(proxy) if proxy is not None else None)
     if len(ts2) < 1000:
-        return {"symbol": symbol, "ok": False}
+        return {"symbol": symbol, "ok": False, "fail_reason": "bars_lt_1000_after_filter"}
     m2 = (ts2.astype("datetime64[m]").astype(np.int64) % (24 * 60)).astype(np.int32)
     res = R.compute_minute_returns(ts2, cl2, vo2, m2)
     sig = R.compute_signals_v2(res["ts"], res["close"], res["vol"], R._bench_df())
     if sig.empty or "eps" not in sig.columns:
-        return {"symbol": symbol, "ok": False}
+        return {"symbol": symbol, "ok": False, "fail_reason": "signals_empty"}
 
     # 统一用 sig.timestamp 作时间轴：compute_signals_v2 内部已过滤
     # 个股无效分钟与基准缺失，相邻行时间差恰好 k 分钟 == 连续 k 个有效分钟。
@@ -156,20 +157,35 @@ def main() -> int:
     good = [r for r in rows if r.get("ok")]
     print(f"有效样本 {len(good)}/{len(packs)}", flush=True)
 
+    # 跨股票 bootstrap：给每个汇总均值一个 95% CI（股票为抽样单元）
+    boot_rng = np.random.default_rng(20261202)
+
+    def ci_of_mean(v: np.ndarray) -> tuple[float, float]:
+        v = v[np.isfinite(v)]
+        if len(v) < 10:
+            return (np.nan, np.nan)
+        b = boot_rng.choice(v, size=(2000, len(v)), replace=True).mean(axis=1)
+        return (float(np.quantile(b, 0.025)), float(np.quantile(b, 0.975)))
+
     def summarize(keys, key):
         out = {}
         for k in keys:
             v = np.array([r[key][k] for r in good], dtype=float)
+            lo, hi = ci_of_mean(v)
             out[str(k)] = {"mean": float(np.nanmean(v)), "median": float(np.nanmedian(v)),
-                           "neg_frac": float(np.nanmean(v < 0)), "n": int(np.isfinite(v).sum())}
+                           "neg_frac": float(np.nanmean(v < 0)), "n": int(np.isfinite(v).sum()),
+                           "ci_lo": lo, "ci_hi": hi}
         return out
 
     daily_vals = []
     for r in good:
         daily_vals.extend(r["daily_acf1"].values())
     daily_vals = np.array(daily_vals, dtype=float)
+    from collections import Counter
+    fails = Counter(r.get("fail_reason", "unknown") for r in rows if not r.get("ok"))
     result = {
         "n_stocks": len(good), "n_requested": len(packs),
+        "fail_reasons": dict(fails),
         "window": [days[0], days[-1]],
         "acf": summarize(LAGS, "acf"),
         "acf_by_segment": summarize(list(SEGMENTS), "acf_by_seg"),
