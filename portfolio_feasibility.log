@@ -1,0 +1,18 @@
+构建 400 只样本的分钟信号与非重叠标签...
+  已处理 100/400 只
+  已处理 200/400 只
+  已处理 300/400 只
+  已处理 400/400 只
+非重叠时点（h,条）: {5: 5319, 15: 1536, 30: 590, 60: 118}
+日频时点: 118
+
+=== 组合可行性结果（情景）===
+t0_h5                  periods= 5319 gross_ls=   0.679bp net_ls= -49.108bp gross_lo=   0.730bp net_lo= -25.744bp turn=1.154 imp=3.16bp
+t0_h15                 periods= 1536 gross_ls=   0.201bp net_ls= -54.772bp gross_lo=   0.226bp net_lo= -28.842bp turn=1.282 imp=3.16bp
+t0_h30                 periods=  590 gross_ls=   0.100bp net_ls= -57.009bp gross_lo=   0.104bp net_lo= -30.032bp turn=1.335 imp=3.16bp
+t0_h60                 periods=  118 gross_ls=   0.038bp net_ls= -53.034bp gross_lo=   0.026bp net_lo= -28.092bp turn=1.235 imp=3.16bp
+t1_daily_aum10M        periods=  118 gross_ls= -44.074bp net_ls= -96.483bp gross_lo=-113.026bp net_lo=-140.812bp turn=1.219 imp=3.16bp
+t1_daily_aum100M       periods=  118 gross_ls= -44.074bp net_ls=-103.321bp gross_lo=-113.026bp net_lo=-147.650bp turn=1.219 imp=10.00bp
+t1_daily_aum1000M      periods=  118 gross_ls= -44.074bp net_ls=-124.944bp gross_lo=-113.026bp net_lo=-169.273bp turn=1.219 imp=31.62bp
+
+写出 D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\portfolio_feasibility_results.json
