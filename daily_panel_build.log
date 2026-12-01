@@ -1,0 +1,43 @@
+股票池 5795 | 交易日历 4030 天（2010-01-04 ~ 2026-08-07）
+有数据的股票 5468/5795
+{
+  "n_instruments_meta": 5795,
+  "n_instruments_with_data": 5468,
+  "n_missing_entirely": 327,
+  "calendar_days": 4030,
+  "calendar_range": [
+    "2010-01-04",
+    "2026-08-07"
+  ],
+  "breadth": {
+    "min": 1397,
+    "median": 3506.5,
+    "max": 5207,
+    "last_day": 5195,
+    "first_day": 1692
+  },
+  "source_split": {
+    "hf_total_days": 14218594,
+    "gap_total_days": 254259,
+    "gap_start": "2026-08-10",
+    "hf_end": "2026-08-07"
+  },
+  "delisted": {
+    "n": 258,
+    "mean_coverage_pct": 97.806953896657,
+    "median_missing_pct": 0.008522155444219576
+  },
+  "missing_pct_dist": {
+    "50": 0.0,
+    "75": 0.0,
+    "90": 0.00345918229480754,
+    "95": 0.010918114143920596,
+    "99": 0.03584142464523407
+  },
+  "known_defects": [
+    "价格未复权（source_provenance.price_adjustment = none），长周期日频因子受分红/送转影响",
+    "无行业分类字段 -> 行业中性化无法执行",
+    "HF(<=2026-08-07) 与 GAP(>=2026-08-10) 时间不重叠，源差异与市场状态完全混淆",
+    "turnover 单位为 CNY（元），volume 单位为股"
+  ]
+}
