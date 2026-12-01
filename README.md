@@ -70,3 +70,18 @@ worker RSS 实测（缺失/损坏/过期/workers 不符 → 拒绝）。
 - `backtest_v2?_report.md` — 各轮验收报告
 - `test_v28.py` / `test_v27.py` / `test_resume_consistency.py` / `test_final_swap_fault.py` / `test_label_equivalence.py` — 测试
 - `formal_trial_block1_report.md` — 受控试运行报告
+
+## 研究归档（方法论）
+
+本轮研究已归档为可复用框架，入口在 `research/`：
+
+| 文件 | 作用 |
+|---|---|
+| `research/RESEARCH_METHODS.md` | 五阶段研究链、统计与组合口径、证据等级 |
+| `research/RESEARCH_GATES.md` | 每阶段进入/通过/淘汰条件（含一页速查） |
+| `research/RESEARCH_CASES.md` | 四个失败案例（日内反转、eps、因子族、价值 NG） |
+| `research/DATA_REQUIREMENTS.md` | 现有数据能力边界与缺口 |
+| `research/RESEARCH_STATUS.md` | 当前结论、冻结项、重启条件、证据索引 |
+
+研究结论：**当前数据 + 120 日窗口，未发现通过「统计 + 交易可行性」双重检验的信号。**
+16 年全量、65 块、组合原型均未启动、未授权；V2.8 执行器与冻结件未修改。
