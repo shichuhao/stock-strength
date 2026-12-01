@@ -1,0 +1,57 @@
+诊断样本 400 只（固定种子 20261201），窗口 2026-04-27~2026-10-23
+有效样本 386/400
+D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\eps_diagnostic.py:163: RuntimeWarning: Mean of empty slice
+  out[str(k)] = {"mean": float(np.nanmean(v)), "median": float(np.nanmedian(v)),
+D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\eps_diagnostic.py:163: RuntimeWarning: All-NaN slice encountered
+  out[str(k)] = {"mean": float(np.nanmean(v)), "median": float(np.nanmedian(v)),
+写出 D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\eps_diagnostic_results.json
+{
+  "1": {
+    "mean": -0.13718746130289328,
+    "median": -0.11139895927826082,
+    "neg_frac": 0.9870466321243523,
+    "n": 386
+  },
+  "2": {
+    "mean": -0.009314569540446762,
+    "median": -0.008734524163723148,
+    "neg_frac": 0.7357512953367875,
+    "n": 386
+  },
+  "3": {
+    "mean": -0.002827715003589233,
+    "median": -0.003298655072720079,
+    "neg_frac": 0.582901554404145,
+    "n": 386
+  },
+  "5": {
+    "mean": -0.0027378220465091472,
+    "median": -0.002599885384766195,
+    "neg_frac": 0.5984455958549223,
+    "n": 386
+  },
+  "10": {
+    "mean": 0.0020744037930854396,
+    "median": 0.0024400753237745054,
+    "neg_frac": 0.422279792746114,
+    "n": 386
+  },
+  "15": {
+    "mean": 0.0024249415423013574,
+    "median": 0.002984335606624663,
+    "neg_frac": 0.4067357512953368,
+    "n": 386
+  },
+  "30": {
+    "mean": 0.0017472311805987407,
+    "median": 0.0009165564113758093,
+    "neg_frac": 0.47150259067357514,
+    "n": 386
+  },
+  "60": {
+    "mean": 0.00106287572401902,
+    "median": 0.0017325903362070147,
+    "neg_frac": 0.4481865284974093,
+    "n": 386
+  }
+}

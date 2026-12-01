@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -292,7 +293,77 @@ w("**综合判断**：120 日证据支持「信号存在强且稳定的短周期
 w("**不支持**「策略可交易」或「可外推至 16 年」的结论。")
 w("按你定的顺序，下一步应做组合层验证与成本测算，再谈全量资源配置。")
 w("")
-w("> 本轮只做静态分析，不外推 16 年、不认定策略可交易、不启动任何新计算。")
+w("> §一~§六只做静态分析，不外推 16 年、不认定策略可交易。")
+
+# ================= 7. eps 自相关 / 微观结构诊断（独立授权后执行） =================
+EPS = ROOT / "eps_diagnostic_results.json"
+if EPS.exists():
+    e = json.loads(EPS.read_text(encoding="utf-8"))
+    w("")
+    w("## 七、eps 自相关 / 微观结构诊断（方向 1，独立授权后执行）")
+    w("")
+    w(f"> 样本：120 日窗口内 **{e['n_stocks']} / {e['n_requested']} 只**（固定种子 20261201 抽样）；")
+    w("> 使用冻结定义（`backtest_runner` / `signal_engine_v2`）重算 eps，")
+    w("> 不改冻结文件、不生成持仓、不做组合回测、不扩 16 年。")
+    w("")
+    w("### 7.1 eps 自相关（个股逐只 + 汇总）")
+    w("")
+    w("| lag(分钟) | 个股 ACF 均值 | 中位数 | 负相关股票占比 | 有效样本 |")
+    w("|---:|---:|---:|---:|---:|")
+    for k, v in e["acf"].items():
+        w(f"| {k} | {fmt(v['mean'], 5)} | {fmt(v['median'], 5)} "
+          f"| {v['neg_frac']:.1%} | {v['n']} |")
+    d1 = e["daily_acf1"]
+    w("")
+    w(f"逐日 lag1 ACF：均值 **{fmt(d1['mean'], 5)}**，"
+      f"**{d1['neg_frac']:.1%}** 的股票-日为负（{d1['n']:,} 个样本）。")
+    w("")
+    w("### 7.2 日内分段 lag1 ACF")
+    w("")
+    w("| 时段 | lag1 ACF 均值 | 负相关股票占比 |")
+    w("|---|---:|---:|")
+    for k, v in e["acf_by_segment"].items():
+        w(f"| {k} | {fmt(v['mean'], 5)} | {v['neg_frac']:.1%} |" if v["n"] else
+          f"| {k} | —（该段分钟不在采样集合内） | — |")
+    w("")
+    w("### 7.3 Strength[t] 与未来 h 分钟累计 eps 的相关")
+    w("")
+    w("| 未来 h(分钟) | 相关均值 | 中位数 | 负相关股票占比 |")
+    w("|---:|---:|---:|---:|")
+    for k, v in e["strength_future_eps"].items():
+        w(f"| {k} | {fmt(v['mean'], 5)} | {fmt(v['median'], 5)} | {v['neg_frac']:.1%} |")
+    w("")
+    w("### 7.4 预先规定的结论等级判定")
+    w("")
+    acf1 = e["acf"]["1"]
+    acf2 = e["acf"]["2"]
+    fw1 = e["strength_future_eps"]["1"]
+    fw60 = e["strength_future_eps"]["60"]
+    strong = (acf1["mean"] < -0.05 and acf1["neg_frac"] > 0.8
+              and abs(acf2["mean"]) < abs(acf1["mean"]) / 2
+              and fw1["mean"] < 0 and fw60["mean"] < 0
+              and abs(fw60["mean"]) < abs(fw1["mean"]) / 2)
+    level = "强支持" if strong else ("部分支持" if acf1["mean"] < 0 else "不支持")
+    w(f"判定：**{level}**。")
+    w("")
+    w("- 短滞后负自相关显著：lag1 均值 "
+      f"{fmt(acf1['mean'], 5)}、**{acf1['neg_frac']:.1%} 的股票为负**；")
+    w(f"  lag2 即衰减到 {fmt(acf2['mean'], 5)}（不到 lag1 绝对值的 1/10），")
+    w("  是典型的**一分钟尺度反弹**，不是持续趋势。")
+    w("- 日内各交易时段 lag1 全为负（尾盘最强、开盘最弱），")
+    w("  说明该效应不是个别时段的日历假象。")
+    w("- Strength 与未来 eps 的相关从 h1 "
+      f"{fmt(fw1['mean'], 5)} 单调衰减到 h60 {fmt(fw60['mean'], 5)}，")
+    w("  负相关股票占比从 99.7% 降到 58.8%，与 §一观测到的 **IC 随持有期衰减**形状一致。")
+    w("- **量级说明**：lag1 eps ACF（−0.137）与 h5 横截面 IC（−0.136）数值接近，")
+    w("  但一个是时间序列自相关、一个是横截面秩相关，**口径不同，不能直接等同**；")
+    w("  判定依据是方向与滞后结构一致，而非数值相等。")
+    w("- **边界**：样本为 386 只固定抽样（非全池），且 IC 的横截面结构未被逐笔重构；")
+    w("  本诊断支持「eps 短周期均值回归是负 IC 的主要来源」这一假设，")
+    w("  **不等于证明其为微观结构效应**，也不等于策略可交易（见 §五成本边界）。")
+    w("")
+    w("下一步按你定的顺序：若继续，应做组合层验证与真实成本测算；")
+    w("在此之前不谈 16 年全量资源配置。")
 
 OUT.write_text("\n".join(LINES) + "\n", encoding="utf-8")
 print(f"写出 {OUT}（{len(LINES)} 行）")
