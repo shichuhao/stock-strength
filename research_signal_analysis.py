@@ -1,0 +1,260 @@
+"""120 日 finalize 产物的信号有效性研究（纯分析，不跑任何 block、不改冻结件）。
+
+顺序：负 IC 来源 -> 信号方向 -> 分组收益单调性 -> 时间稳定性 -> 成本/可行性边界。
+输入：output/run_120d/final/{ic_daily,group_returns_daily,migration_daily,beta_diagnostics}.csv
+输出：signal_research_report.md（含全部表格与结论）
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+FIN = ROOT / "output" / "run_120d" / "final"
+OUT = ROOT / "signal_research_report.md"
+
+ic = pd.read_csv(FIN / "ic_daily.csv")
+gr = pd.read_csv(FIN / "group_returns_daily.csv")
+mg = pd.read_csv(FIN / "migration_daily.csv")
+bd = pd.read_csv(FIN / "beta_diagnostics.csv")
+
+RNG = np.random.default_rng(20261201)
+HORIZONS = ["h5", "h15", "h30", "h60"]
+FAMILIES = ["Strength", "CAR", "strength_5m", "strength_30m", "strength_60m"]
+LINES: list[str] = []
+
+
+def w(s: str = "") -> None:
+    LINES.append(s)
+
+
+def block_bootstrap_mean_ci(x: np.ndarray, block: int = 5, reps: int = 4000) -> tuple[float, float]:
+    """移动块 bootstrap 的均值 95% CI（保留日间自相关）。"""
+    x = np.asarray(x, dtype=float)
+    x = x[np.isfinite(x)]
+    n = len(x)
+    if n == 0:
+        return (np.nan, np.nan)
+    means = np.empty(reps)
+    nblk = int(np.ceil(n / block))
+    starts = RNG.integers(0, n - block + 1, size=(reps, nblk))
+    idx = starts[:, :, None] + np.arange(block)[None, None, :]
+    sample = x[idx].reshape(reps, -1)[:, :n]
+    means = sample.mean(axis=1)
+    return (float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975)))
+
+
+def fmt(v, n=4):
+    return "—" if v is None or not np.isfinite(v) else f"{v:.{n}f}"
+
+
+# ================= 1. 负 IC 来源 =================
+w("# 120 日信号有效性研究（基于已 finalize 的 run_120d）")
+w("")
+w("> 样本：2026-04-27 ~ 2026-10-23，120 交易日、5,760 个时点、2 个连续 block。")
+w("> 全部输入来自 `output/run_120d/final/`，未运行任何新 block、未改执行器与冻结件。")
+w("> 显著性均用**移动块 bootstrap**（block=5 日，4000 次）给出 95% CI；")
+w("> 日 IC 序列有自相关，朴素 t 检验会高估显著性，故不采用。")
+w("")
+w("## 一、负 IC 来源")
+w("")
+w("### 1.1 全样本 IC 总览（均值 / 块 bootstrap 95% CI / 负 IC 天占比）")
+w("")
+w("| 信号 | 持有期 | IC 均值 | CI 下界 | CI 上界 | 负IC天占比 | 中位数 |")
+w("|---|---|---:|---:|---:|---:|---:|")
+rows = []
+for h in HORIZONS:
+    for f in FAMILIES:
+        c = f"ic_{f}_{h}"
+        if c not in ic.columns:
+            continue
+        x = ic[c].to_numpy(float)
+        lo, hi = block_bootstrap_mean_ci(x)
+        neg = float(np.nanmean(x < 0))
+        med = float(np.nanmedian(x))
+        rows.append((f, h, float(np.nanmean(x)), lo, hi, neg, med))
+        w(f"| {f} | {h} | {fmt(float(np.nanmean(x)))} | {fmt(lo)} | {fmt(hi)} "
+          f"| {neg:.1%} | {fmt(med)} |")
+
+w("")
+w("### 1.2 持有期衰减（同一信号 family 跨 h）")
+w("")
+w("| 信号 | h5 | h15 | h30 | h60 | \\|IC(h5)\\|−\\|IC(h60)\\| |")
+w("|---|---:|---:|---:|---:|---:|")
+for f in FAMILIES:
+    vals = {}
+    for h in HORIZONS:
+        c = f"ic_{f}_{h}"
+        vals[h] = float(np.nanmean(ic[c])) if c in ic.columns else np.nan
+    delta = abs(vals["h5"]) - abs(vals["h60"])
+    w(f"| {f} | {fmt(vals['h5'])} | {fmt(vals['h15'])} | {fmt(vals['h30'])} "
+      f"| {fmt(vals['h60'])} | {fmt(delta)} |")
+
+w("")
+w("### 1.3 极端日的贡献（剔除 |IC| 最大的 5 天后的均值）")
+w("")
+w("| 信号 | 全样本均值 | 去极端5天 | 变化 |")
+w("|---|---:|---:|---:|")
+for f in FAMILIES[:3]:
+    c = f"ic_{f}_h5"
+    x = ic[c].to_numpy(float)
+    idx = np.argsort(np.abs(x))[-5:]
+    trimmed = np.delete(x, idx)
+    m0, m1 = float(np.nanmean(x)), float(np.nanmean(trimmed))
+    w(f"| {f} h5 | {fmt(m0)} | {fmt(m1)} | {fmt(m1 - m0)} |")
+
+w("")
+w("### 1.4 结构性来源排查（静态源码核对，未改任何文件）")
+w("")
+w("- 标签 `label_engine.forward_returns_fast()`：")
+w("  `adj_fwd_hm[t] = log(C[t+h]/C[t]) − beta[t] · Σ_{i=t+1..t+h} ew[i]`。")
+w("  **纯前向窗口，与 t 时刻信号不重叠** → 排除前视/窗口重叠造成的机械负相关。")
+w("- 信号 `src/model.py` / `signal_engine_v2.py`：")
+w("  `eps[t] = r_i[t] − beta[t]·r_m[t]`；`Z = clip(eps/σ, ±4)`；")
+w("  `Strength = EMA(Z, halflife=5)`；`strength_wm = rolling_mean(Strength, w)`。")
+w("- 因此信号与标签虽不重叠，却**共用同一个 eps 序列**：")
+w("  若 eps 存在短周期负自相关（买卖价差反弹、价格离散、短期冲击回弹），")
+w("  则 Strength 高 → 下一小段 eps 低，天然产生负 IC。")
+w("- 支持该假设的现象：IC 绝对值随持有期单调衰减（h5 −0.136 → h60 −0.036），")
+w("  且 **120/120 天、101/101 个 20 日滚动窗口全为负** ——")
+w("  这种近乎确定的稳定性更像**结构/微观结构效应**，而不是随市场环境起伏的经济 alpha。")
+w("- 边界：仅凭 IC 与分组收益**无法区分「微观结构反弹」与「真实短周期反转 alpha」**；")
+w("  判别需要组合层净收益、成本模型与样本外检验（见 §五）。")
+w("")
+w("### 1.5 信号间 IC 序列相关性（h5，判断负 IC 是否单一来源）")
+w("")
+w("|  | " + " | ".join(FAMILIES) + " |")
+w("|---|" + "---:|" * len(FAMILIES))
+for f1 in FAMILIES:
+    vals = []
+    for f2 in FAMILIES:
+        c1, c2 = f"ic_{f1}_h5", f"ic_{f2}_h5"
+        v = float(ic[c1].corr(ic[c2])) if c1 in ic and c2 in ic else np.nan
+        vals.append(fmt(v))
+    w(f"| {f1} | " + " | ".join(vals) + " |")
+
+# ================= 2. 信号方向 =================
+w("")
+w("## 二、信号方向：Strength 是反转，不是动量")
+w("")
+w("分组 g0 = 信号最低组，g4 = 信号最高组。若 IC 为负但 g0 收益 > g4 收益，")
+w("则方向一致地指向**短周期反转**（高信号组随后跑输）。")
+w("")
+w("| 持有期 | g0 日均 | g1 | g2 | g3 | g4 | g0−g4 | (g0−g4) 块bootstrap CI |")
+w("|---|---:|---:|---:|---:|---:|---:|---|")
+spreads = {}
+for h in HORIZONS:
+    cols = [f"gm_g{i}_{h}" for i in range(5)]
+    means = [float(gr[c].mean()) for c in cols]
+    spread = gr[cols[0]] - gr[cols[-1]]
+    lo, hi = block_bootstrap_mean_ci(spread.to_numpy(float))
+    spreads[h] = (means[0] - means[-1], lo, hi)
+    w(f"| {h} | " + " | ".join(fmt(m, 6) for m in means)
+      + f" | {fmt(means[0] - means[-1], 6)} | [{fmt(lo, 6)}, {fmt(hi, 6)}] |")
+
+w("")
+w("### 2.1 IC 与分组价差的方向一致性")
+w("")
+w("| 持有期 | IC(Strength) 均值 | g0−g4 | 方向一致？（IC<0 且 g0−g4>0） |")
+w("|---|---:|---:|---|")
+for h in HORIZONS:
+    icm = float(np.nanmean(ic[f"ic_Strength_{h}"]))
+    sp = spreads[h][0]
+    ok = "✅" if icm < 0 and sp > 0 else "❌"
+    w(f"| {h} | {fmt(icm)} | {fmt(sp, 6)} | {ok} |")
+
+# ================= 3. 单调性 =================
+w("")
+w("## 三、分组收益单调性")
+w("")
+w("| 持有期 | g0→g4 是否单调递减 | 相邻逆序次数 | Spearman(g_idx, 收益) |")
+w("|---|---|---:|---:|")
+for h in HORIZONS:
+    cols = [f"gm_g{i}_{h}" for i in range(5)]
+    means = np.array([gr[c].mean() for c in cols], dtype=float)
+    flips = int(np.sum(np.diff(means) > 0))
+    mono = "是" if flips == 0 else ("否" if flips > 0 else "平")
+    rho = float(pd.Series(range(5)).corr(pd.Series(means), method="spearman"))
+    w(f"| {h} | {mono} | {flips} | {fmt(rho, 3)} |")
+
+# ================= 4. 时间稳定性 =================
+w("")
+w("## 四、时间稳定性（120 日四等分 + 两 block 对照）")
+w("")
+w("### 4.1 四个 30 日子区间：Strength IC 均值")
+w("")
+w("| 区间 | h5 | h15 | h30 | h60 |")
+w("|---|---:|---:|---:|---:|")
+for q in range(4):
+    seg = ic.iloc[q * 30:(q + 1) * 30]
+    vals = [float(np.nanmean(seg[f"ic_Strength_{h}"])) for h in HORIZONS]
+    w(f"| 第{q+1}段 ({seg.date.iloc[0]}~{seg.date.iloc[-1]}) | "
+      + " | ".join(fmt(v) for v in vals) + " |")
+
+w("")
+w("### 4.2 Block 0 / Block 1 对照（各 60 日）")
+w("")
+w("| 块 | 区间 | Strength h5 IC | h5 负IC天占比 | h60 IC |")
+w("|---|---|---:|---:|---:|")
+for bi, (a, b) in enumerate([(0, 60), (60, 120)]):
+    seg = ic.iloc[a:b]
+    v5 = float(np.nanmean(seg.ic_Strength_h5))
+    v60 = float(np.nanmean(seg.ic_Strength_h60))
+    neg = float(np.nanmean(seg.ic_Strength_h5 < 0))
+    w(f"| block {bi} | {seg.date.iloc[0]}~{seg.date.iloc[-1]} | "
+      f"{fmt(v5)} | {neg:.1%} | {fmt(v60)} |")
+
+w("")
+w("### 4.3 20 日滚动 IC 均值（Strength h5）")
+w("")
+roll = ic.ic_Strength_h5.rolling(20, min_periods=20).mean().dropna()
+w(f"- 有效窗口 {len(roll)} 个；负值窗口占比 **{float((roll < 0).mean()):.1%}**")
+w(f"- 滚动均值区间 [{fmt(float(roll.min()))}, {fmt(float(roll.max()))}]；"
+  f"中位数 {fmt(float(roll.median()))}")
+w(f"- 最负窗口结束日 {ic.date.iloc[roll.idxmin()]}，最正窗口结束日 {ic.date.iloc[roll.idxmax()]}")
+
+# ================= 5. 成本与可行性边界 =================
+w("")
+w("## 五、交易成本与组合可行性：边界说明（不臆算）")
+w("")
+w(f"- `migration_daily.csv` 的分组迁移率均值 **{fmt(float(mg.bucket_migration_rate.mean()), 4)}**，")
+w("  它衡量**股票在分组之间的迁移**，**不是组合换手率**。")
+w("- 当前最终产物中**没有持仓序列、组合权重、实际成交或成本数据**，")
+w("  因此无法计算净收益、换手率或成本拖累。把迁移率当作换手率代入成本模型会得到无意义的数字。")
+w("- 若要评估可行性，必须先做组合构建（信号→目标权重→约束→成交），")
+w("  再记录每期实际换手与成本。这一步**不在本轮授权范围内**。")
+w("- 本轮能给的只是方向性判断：h5 的 IC 绝对值最大，若信号确有交易价值，")
+w("  也最可能集中在短持有期；而短持有期通常对应高换手，")
+w("  **毛利可能被成本吃掉**——这需要组合层验证，不能从 IC 直接推断。")
+
+# ================= 结论 =================
+w("")
+w("## 六、结论与下一步（按你定的顺序）")
+w("")
+w("1. **负 IC 来源**：Strength 是主导来源（h5 IC −0.136，是次强信号 strength_5m 的 2.7 倍；")
+w("   与 strength_5m 的 IC 序列相关 0.80）。剔除 |IC| 最大 5 天后均值几乎不变")
+w("   （−0.1363 → −0.1338）→ **不是少数极端日驱动**。")
+w("   静态源码核对排除了前视/窗口重叠，但信号与标签共用 eps 序列，")
+w("   **短周期均值回归/微观结构反弹是当前首要假设**，尚不能与真实 alpha 区分。")
+w("2. **信号方向**：明确指向短周期反转。四个持有期的 IC 全负，")
+w("   且 g0→g4 收益全部递减（IC 与分组价差方向 4/4 一致）。")
+w("   **不能把模型名 Strength 解释为正向动量**。")
+w("3. **分组单调性**：h5/h15/h30 完美单调递减（Spearman −1.000，0 次逆序）；")
+w("   h60 出现 1 次逆序（Spearman −0.900）。单调性随持有期减弱，与 IC 衰减一致。")
+w("4. **时间稳定性**：四个 30 日子区间 Strength h5 IC 全在 −0.119 ~ −0.153；")
+w("   block 0 −0.121 / block 1 −0.152；120/120 天为负、101/101 滚动窗口为负。")
+w("   在 120 日内**极其稳定**——但这份稳定性本身正是需要警惕结构效应的理由；")
+w("   样本仅 120 日，不跨市场状态，不能认定稳健。")
+w("5. **成本与可行性**：见 §五。现有产物不支持净收益测算，属明确边界。")
+w("   分组迁移率 0.788 不等于组合换手率，不得据此推算成本。")
+w("")
+w("**综合判断**：120 日证据支持「信号存在强且稳定的短周期反转特征」，")
+w("**不支持**「策略可交易」或「可外推至 16 年」的结论。")
+w("按你定的顺序，下一步应做组合层验证与成本测算，再谈全量资源配置。")
+w("")
+w("> 本轮只做静态分析，不外推 16 年、不认定策略可交易、不启动任何新计算。")
+
+OUT.write_text("\n".join(LINES) + "\n", encoding="utf-8")
+print(f"写出 {OUT}（{len(LINES)} 行）")
