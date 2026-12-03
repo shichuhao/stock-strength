@@ -1,0 +1,162 @@
+日历 4067 天 2010-01-04 ~ 2026-09-30
+{
+  "calendar": {
+    "n": 4067,
+    "start": "2010-01-04",
+    "end": "2026-09-30"
+  },
+  "universe": {
+    "stock_basic": 5557,
+    "D_in_basic": 333,
+    "instruments_all": 5493,
+    "ended_before_0930": 269
+  },
+  "factor": {
+    "samples": [
+      {
+        "code": "600519.SH",
+        "exists": true,
+        "first_jump": "2010-07-05",
+        "factor_ratio": 1.0093437433242798,
+        "raw_close_gap": -0.014645993709564209
+      },
+      {
+        "code": "000001.SZ",
+        "exists": true,
+        "first_jump": "2012-10-19",
+        "factor_ratio": 1.0074361562728882,
+        "raw_close_gap": -0.005921542644500732
+      },
+      {
+        "code": "600036.SH",
+        "exists": true,
+        "first_jump": "2010-07-01",
+        "factor_ratio": 1.0162914991378784,
+        "raw_close_gap": -0.015372753143310547
+      },
+      {
+        "code": "300750.SZ",
+        "exists": true,
+        "first_jump": "2019-07-22",
+        "factor_ratio": 1.0019999742507935,
+        "raw_close_gap": 0.008000016212463379
+      },
+      {
+        "code": "000005.SZ",
+        "exists": true,
+        "first_jump": "2018-08-16",
+        "factor_ratio": 0.9999569058418274,
+        "raw_close_gap": -0.01661127805709839
+      },
+      {
+        "code": "601318.SH",
+        "exists": true,
+        "first_jump": "2010-09-09",
+        "factor_ratio": 1.0029126405715942,
+        "raw_close_gap": -0.028451204299926758
+      }
+    ],
+    "jumps": [
+      {
+        "code": "600519.SH",
+        "n_days": 4067,
+        "n_unique_factor": 25,
+        "n_jumps": 26,
+        "first_jump": "2010-07-05",
+        "factor_first": 4.6020002365112305,
+        "factor_last": 8.646300315856934,
+        "monotonic_nondecreasing": false
+      },
+      {
+        "code": "000001.SZ",
+        "n_days": 4067,
+        "n_unique_factor": 20,
+        "n_jumps": 19,
+        "first_jump": "2012-10-19",
+        "factor_first": 35.90599822998047,
+        "factor_last": 142.0699005126953,
+        "monotonic_nondecreasing": false
+      },
+      {
+        "code": "600036.SH",
+        "n_days": 4067,
+        "n_unique_factor": 22,
+        "n_jumps": 20,
+        "first_jump": "2010-07-01",
+        "factor_first": 3.200000047683716,
+        "factor_last": 6.660799980163574,
+        "monotonic_nondecreasing": false
+      },
+      {
+        "code": "300750.SZ",
+        "n_days": 2018,
+        "n_unique_factor": 14,
+        "n_jumps": 13,
+        "first_jump": "2019-07-22",
+        "factor_first": 1.0,
+        "factor_last": 1.9565999507904053,
+        "monotonic_nondecreasing": false
+      },
+      {
+        "code": "000005.SZ",
+        "n_days": 3441,
+        "n_unique_factor": 2,
+        "n_jumps": 2,
+        "first_jump": "2018-08-16",
+        "factor_first": 9.267999649047852,
+        "factor_last": 9.267999649047852,
+        "monotonic_nondecreasing": false
+      },
+      {
+        "code": "601318.SH",
+        "n_days": 4067,
+        "n_unique_factor": 38,
+        "n_jumps": 37,
+        "first_jump": "2010-09-09",
+        "factor_first": 1.0240000486373901,
+        "factor_last": 3.295300006866455,
+        "monotonic_nondecreasing": false
+      }
+    ]
+  },
+  "industry": {
+    "n_files": 31,
+    "n_rows": 6635,
+    "stocks_with_multiple_rows": 907,
+    "coverage_by_date": {
+      "2015-06-30": 2694,
+      "2020-06-30": 3814,
+      "2026-06-30": 5204
+    },
+    "system": "申万一级 (801xxx.SI)",
+    "versions": [
+      "SW2014",
+      "SW2021"
+    ]
+  },
+  "akshare_cross": [
+    {
+      "code": "600519.SH",
+      "overlap_days": 20,
+      "identical_ratio_days": 0,
+      "match_pct": 0.0
+    },
+    {
+      "code": "000001.SZ",
+      "overlap_days": 17,
+      "identical_ratio_days": 0,
+      "match_pct": 0.0
+    },
+    {
+      "code": "600036.SH",
+      "overlap_days": 17,
+      "identical_ratio_days": 0,
+      "match_pct": 0.0
+    }
+  ],
+  "boundary": {
+    "qlib_end": "2026-09-30",
+    "our_minute_end": "2026-10-23",
+    "note": "需对齐到 09-30，不得外推"
+  }
+}
