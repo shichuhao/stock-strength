@@ -1,0 +1,50 @@
+{
+ "hf_files": {
+  "SH": 2423,
+  "SZ": 3045,
+  "BJ": 0
+ },
+ "gap_files": {
+  "SH": 2306,
+  "SZ": 2890,
+  "BJ": 0
+ },
+ "tdx_files": {
+  "SH": 4841,
+  "SZ": 4374,
+  "BJ": 0
+ },
+ "hf_span": [
+  "2010-01-04",
+  "2026-08-07"
+ ],
+ "gap_span": [
+  "2026-08-10",
+  "2026-10-23"
+ ],
+ "tdx_span": [
+  "2026-08-10",
+  "2026-10-23"
+ ]
+}
+HF 5468 | GAP 5196 | TDX 9215 | GAP∩TDX 5196
+抽样比对 300 只（HF universe ∩ GAP ∩ TDX）
+{
+ "close_exact_match_pct_median": 1.0,
+ "close_reldiff_med_median": 0.0,
+ "close_reldiff_p95_median": 0.0,
+ "close_reldiff_p95_p90": 0.0,
+ "vol_ratio_med_median": 1.0,
+ "vol_exact_match_pct_median": 1.0,
+ "symbols_close_match_gt99pct": 300,
+ "symbols_close_match_lt90pct": 0
+}
+{
+ "hf": 5468,
+ "gap": 5196,
+ "tdx": 9215,
+ "gap_and_tdx": 5196,
+ "gap_not_tdx": 0,
+ "tdx_not_gap": 4019,
+ "tdx_not_hf": 4019
+}
