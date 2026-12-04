@@ -1,0 +1,5 @@
+面板 4,939,954 行 / 2818 日
+rev_20_L20: net_ls=+42.39bp net_long=+75.60bp bench=+49.91bp long-bench=+25.69bp buy/sell_w=1.991/1.977 cost=20.0bp mdd=-15.39% years+=9/12
+C1_20_L20: net_ls=-75.37bp net_long=-42.10bp bench=+51.03bp long-bench=-93.13bp buy/sell_w=1.992/1.978 cost=20.0bp mdd=-70.05% years+=1/12
+rev_60_L60: net_ls=+63.02bp net_long=+51.42bp bench=+67.75bp long-bench=-16.33bp buy/sell_w=1.980/1.935 cost=19.7bp mdd=-13.98% years+=7/12
+C1_60_L60: net_ls=-133.55bp net_long=-96.72bp bench=+73.83bp long-bench=-170.55bp buy/sell_w=1.979/1.934 cost=19.7bp mdd=-47.28% years+=2/12
