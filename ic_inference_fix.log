@@ -17,19 +17,32 @@ incr_60         45  -0.0280 [-0.0525,-0.0019]   0.0289      nan  exploratory
  "original_stratified_n": 1501,
  "fixed_in_original": 1464,
  "fixed_not_in_original": 289,
- "not_in_original_examples": [
-  "600000",
-  "600004",
-  "600007",
-  "600009",
-  "600011",
-  "600012",
-  "600015",
-  "600017",
-  "600018",
-  "600019"
- ],
+ "extra_distribution": {
+  "by_exchange": {
+   "SH": 289
+  },
+  "by_prefix_2": {
+   "60": 289
+  }
+ },
+ "fixed_distribution": {
+  "by_exchange": {
+   "SZ": 819,
+   "SH": 934
+  },
+  "by_prefix_2": {
+   "00": 437,
+   "30": 382,
+   "60": 776,
+   "68": 158
+  }
+ },
  "parts_n": 1753,
  "fixed_equals_parts": true,
- "note": "名单由『分层抽样 1501 只』与『此前全量运行残留 parts』合并而成，并非纯粹分层随机样本；外推时需声明"
+ "coverage_sha256": "31a058c1019e1b097d99e862db68a028ec9d191adb09839c35365f4cb390dc32",
+ "coverage_path": "O:\\data\\hf-ashare-1min\\metadata\\coverage_by_instrument.csv",
+ "coverage_bytes": 1052388,
+ "sampling_rule": "按 symbol 前两位代码前缀分层，按各层占全池比例分配名额，numpy.random.default_rng(20261204).choice 不重复抽样；n_stocks=1500 -> 实际 1501 只",
+ "sample_union_rule": "1501 只分层样本 + 此前全量运行已产出的 parts（按 exchange 顺序，先 SH 后 SZ），取并集 = 1753 只",
+ "note": "并非纯粹分层随机样本；289 只额外样本全部为 SH 6xxxxx，外推时需声明"
 }

@@ -10,6 +10,7 @@ CI 仍用原始序列的 percentile block bootstrap（与 p 分开说明，不�
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -69,21 +70,50 @@ def sample_audit() -> dict:
         orig += [v[i][0] for i in idx]
     orig = set(orig)
     part_syms = {p.stem for p in (ROOT / "output" / "c_ic" / "parts").glob("*.parquet")}
+    cov_path = Path("O:/data/hf-ashare-1min/metadata/coverage_by_instrument.csv")
+    sha = hashlib.sha256()
+    with cov_path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            sha.update(chunk)
+    extra = sorted(fixed - orig)
+
+    def dist(codes):
+        by_ex = {}
+        by_prefix = {}
+        for c in codes:
+            ex = "SH" if c.startswith("6") or c.startswith("9") else "SZ"
+            by_ex[ex] = by_ex.get(ex, 0) + 1
+            pref = c[:2]
+            by_prefix[pref] = by_prefix.get(pref, 0) + 1
+        return {"by_exchange": by_ex, "by_prefix_2": dict(sorted(by_prefix.items()))}
+
     return {"fixed_n": len(fixed),
             "original_stratified_n": len(orig),
             "fixed_in_original": len(fixed & orig),
-            "fixed_not_in_original": len(fixed - orig),
-            "not_in_original_examples": sorted(fixed - orig)[:10],
+            "fixed_not_in_original": len(extra),
+            "extra_distribution": dist(extra),
+            "fixed_distribution": dist(sorted(fixed)),
             "parts_n": len(part_syms),
             "fixed_equals_parts": fixed == part_syms,
-            "note": "名单由『分层抽样 1501 只』与『此前全量运行残留 parts』合并而成，"
-                    "并非纯粹分层随机样本；外推时需声明"}
+            "coverage_sha256": sha.hexdigest(),
+            "coverage_path": str(cov_path),
+            "coverage_bytes": cov_path.stat().st_size,
+            "sampling_rule": "按 symbol 前两位代码前缀分层，按各层占全池比例分配名额，"
+                             "numpy.random.default_rng(20261204).choice 不重复抽样；"
+                             "n_stocks=1500 -> 实际 1501 只",
+            "sample_union_rule": "1501 只分层样本 + 此前全量运行已产出的 parts（按 exchange 顺序，"
+                                 "先 SH 后 SZ），取并集 = 1753 只",
+            "note": "并非纯粹分层随机样本；289 只额外样本全部为 SH 6xxxxx，外推时需声明"}
 
 
 def main() -> int:
     d = pd.read_csv(SRC / "daily_ic.csv")
     res = {"reps": REPS, "block": BLOCK, "seed": SEED,
            "ci_method": "percentile block bootstrap on original series",
+           "ci_reps": REPS, "ci_block": BLOCK, "ci_seed": SEED,
+           "p_reps": REPS, "p_block": BLOCK, "p_seed": SEED,
+           "p_floor_note": "p = max(1/REPS, raw); 0.00005 is the Monte Carlo resolution floor, "
+                           "not an exact measurement",
            "p_method": "null-centered block bootstrap (x - mean), "
                        "p = P(|boot_mean| >= |observed_mean|)",
            "tests": {}}
@@ -92,10 +122,10 @@ def main() -> int:
         x = d[c].to_numpy(float)
         x = x[np.isfinite(x)]
         obs = float(x.mean())
-        boot_orig = boot_blocks(x)
+        boot_orig = boot_blocks(x, reps=REPS)
         lo, hi = np.quantile(boot_orig, [0.025, 0.975])
         y = x - obs
-        boot_null = boot_blocks(y)
+        boot_null = boot_blocks(y, reps=REPS)
         p = float((np.abs(boot_null) >= abs(obs)).mean())
         p = max(1.0 / REPS, min(1.0, p))
         rec = {"n_periods": int(len(x)), "ic_mean": obs,
@@ -110,11 +140,35 @@ def main() -> int:
         res["tests"][c]["bh_q"] = float(q)
     res["fdr"] = {"family": MAIN, "method": "Benjamini-Hochberg on null-centered bootstrap p"}
     res["sample_audit"] = sample_audit()
+    sa = res["sample_audit"]
+    man = json.loads((SRC / "sample_manifest.json").read_text(encoding="utf-8"))
+    fixed = set(man["symbols"])
+    cov = pd.read_csv("O:/data/hf-ashare-1min/metadata/coverage_by_instrument.csv",
+                      dtype={"symbol": str})
+    pool = [(r.symbol, r.exchange) for r in cov.itertuples(index=False)
+            if r.exchange in ("SH", "SZ")]
+    rng = np.random.default_rng(20261204)
+    by = {}
+    for it in pool:
+        by.setdefault(it[0][:2], []).append(it)
+    orig = []
+    for k, v in by.items():
+        need = max(1, int(round(len(v) / len(pool) * 1500)))
+        idx = rng.choice(len(v), size=min(need, len(v)), replace=False)
+        orig += [v[i][0] for i in idx]
+    orig = set(orig)
+    extra = sorted(fixed - orig)
+    pd.DataFrame({"symbol": sorted(orig), "source": "stratified_seed_20261204"}).to_csv(
+        SRC / "original_stratified_list.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame({"symbol": extra, "source": "prior_full_run_residual",
+                  "exchange": ["SH" if c.startswith(("6", "9")) else "SZ" for c in extra]
+                  }).to_csv(SRC / "extra_289_list.csv", index=False, encoding="utf-8-sig")
 
     (SRC / "inference_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2),
                                                encoding="utf-8")
     EVID.mkdir(parents=True, exist_ok=True)
-    for f in ("result.json", "daily_ic.csv", "sample_manifest.json", "inference_result.json"):
+    for f in ("result.json", "daily_ic.csv", "sample_manifest.json", "inference_result.json",
+              "original_stratified_list.csv", "extra_289_list.csv"):
         shutil.copy2(SRC / f, EVID / f)
 
     print("=== 零假设中心化 bootstrap p + percentile CI ===")
