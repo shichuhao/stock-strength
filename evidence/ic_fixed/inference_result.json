@@ -1,0 +1,123 @@
+{
+  "reps": 20000,
+  "block": 3,
+  "seed": 20261206,
+  "ci_method": "percentile block bootstrap on original series",
+  "p_method": "null-centered block bootstrap (x - mean), p = P(|boot_mean| >= |observed_mean|)",
+  "tests": {
+    "C1_20": {
+      "n_periods": 139,
+      "ic_mean": -0.0570777630315014,
+      "ci_lo": -0.07913064061526995,
+      "ci_hi": -0.03940508676518621,
+      "p_null_boot": 5e-05,
+      "class": "primary",
+      "bh_q": 5e-05
+    },
+    "C2_20": {
+      "n_periods": 139,
+      "ic_mean": -0.05601234019215434,
+      "ci_lo": -0.07870730881788125,
+      "ci_hi": -0.03748276022842874,
+      "p_null_boot": 5e-05,
+      "class": "primary",
+      "bh_q": 5e-05
+    },
+    "rev_20": {
+      "n_periods": 139,
+      "ic_mean": 0.06945135046992104,
+      "ci_lo": 0.046469341327702904,
+      "ci_hi": 0.09878912388422822,
+      "p_null_boot": 5e-05,
+      "class": "exploratory"
+    },
+    "C1_20_t1": {
+      "n_periods": 139,
+      "ic_mean": -0.04857348680797418,
+      "ci_lo": -0.07011369321504869,
+      "ci_hi": -0.03134557477480526,
+      "p_null_boot": 5e-05,
+      "class": "exploratory"
+    },
+    "incr_20": {
+      "n_periods": 139,
+      "ic_mean": -0.018770634830840894,
+      "ci_lo": -0.03452103086362247,
+      "ci_hi": -0.005008673855234837,
+      "p_null_boot": 0.01255,
+      "class": "exploratory"
+    },
+    "C1_60": {
+      "n_periods": 45,
+      "ic_mean": -0.07148060969329646,
+      "ci_lo": -0.09489703631437223,
+      "ci_hi": -0.04296953363438752,
+      "p_null_boot": 5e-05,
+      "class": "primary",
+      "bh_q": 5e-05
+    },
+    "C2_60": {
+      "n_periods": 45,
+      "ic_mean": -0.07488091871312164,
+      "ci_lo": -0.09955708994034451,
+      "ci_hi": -0.044723363180874706,
+      "p_null_boot": 5e-05,
+      "class": "primary",
+      "bh_q": 5e-05
+    },
+    "rev_60": {
+      "n_periods": 45,
+      "ic_mean": 0.08006410285646194,
+      "ci_lo": 0.04207260767613789,
+      "ci_hi": 0.1156626789120506,
+      "p_null_boot": 5e-05,
+      "class": "exploratory"
+    },
+    "C1_60_t1": {
+      "n_periods": 45,
+      "ic_mean": -0.06517293192932082,
+      "ci_lo": -0.08948937730975189,
+      "ci_hi": -0.03681341682291263,
+      "p_null_boot": 5e-05,
+      "class": "exploratory"
+    },
+    "incr_60": {
+      "n_periods": 45,
+      "ic_mean": -0.027958100597670694,
+      "ci_lo": -0.05245994637029585,
+      "ci_hi": -0.0018677665307357645,
+      "p_null_boot": 0.0289,
+      "class": "exploratory"
+    }
+  },
+  "fdr": {
+    "family": [
+      "C1_20",
+      "C2_20",
+      "C1_60",
+      "C2_60"
+    ],
+    "method": "Benjamini-Hochberg on null-centered bootstrap p"
+  },
+  "sample_audit": {
+    "fixed_n": 1753,
+    "original_stratified_n": 1501,
+    "fixed_in_original": 1464,
+    "fixed_not_in_original": 289,
+    "not_in_original_examples": [
+      "600000",
+      "600004",
+      "600007",
+      "600009",
+      "600011",
+      "600012",
+      "600015",
+      "600017",
+      "600018",
+      "600019"
+    ],
+    "parts_n": 1753,
+    "fixed_equals_parts": true,
+    "note": "名单由『分层抽样 1501 只』与『此前全量运行残留 parts』合并而成，并非纯粹分层随机样本；外推时需声明"
+  }
+}
