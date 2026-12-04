@@ -1,0 +1,5 @@
+面板 4,939,954 / 2818 日
+rev_20_L20: cohorts 139/140 gross_ls +64.55bp net_ls +64.57bp net_long +72.71bp bench +47.09bp long-bench +25.63bp exit_lim 822
+C1_20_L20: cohorts 139/140 gross_ls -56.52bp net_ls -56.52bp net_long -48.48bp bench +47.09bp long-bench -95.57bp exit_lim 764
+rev_60_L60: cohorts 45/46 gross_ls +90.52bp net_ls +90.55bp net_long +55.80bp bench +69.64bp long-bench -13.85bp exit_lim 210
+C1_60_L60: cohorts 45/46 gross_ls -116.42bp net_ls -116.49bp net_long -102.22bp bench +69.64bp long-bench -171.87bp exit_lim 190
