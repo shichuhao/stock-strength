@@ -1,0 +1,182 @@
+{
+  "universe_n": 2606,
+  "days": 4030,
+  "mkt_ret_missing": 1,
+  "n_stocks_median": 2383.5,
+  "n_stocks_min": 0,
+  "vol20_missing": 15,
+  "ret20_missing": 20,
+  "liq_yoy_missing": 250,
+  "pit_tercile_missing": 264,
+  "pit_first_valid": "2011-02-10",
+  "full_sample_tercile_counts": {
+    "low": 1339,
+    "mid": 1338,
+    "high": 1338
+  },
+  "pit_tercile_counts": {
+    "low": 1840,
+    "high": 1009,
+    "mid": 917
+  },
+  "yearly": [
+    {
+      "index": "2010",
+      "days": "242",
+      "n_stocks_median": "1773.5",
+      "vol_valid": "227",
+      "ret20_valid": "222",
+      "liq_valid": "0",
+      "pit_valid": "0"
+    },
+    {
+      "index": "2011",
+      "days": "244",
+      "n_stocks_median": "2087.5",
+      "vol_valid": "244",
+      "ret20_valid": "244",
+      "liq_valid": "236",
+      "pit_valid": "222"
+    },
+    {
+      "index": "2012",
+      "days": "243",
+      "n_stocks_median": "2339.0",
+      "vol_valid": "243",
+      "ret20_valid": "243",
+      "liq_valid": "243",
+      "pit_valid": "243"
+    },
+    {
+      "index": "2013",
+      "days": "238",
+      "n_stocks_median": "2357.5",
+      "vol_valid": "238",
+      "ret20_valid": "238",
+      "liq_valid": "238",
+      "pit_valid": "238"
+    },
+    {
+      "index": "2014",
+      "days": "245",
+      "n_stocks_median": "2308.0",
+      "vol_valid": "245",
+      "ret20_valid": "245",
+      "liq_valid": "245",
+      "pit_valid": "245"
+    },
+    {
+      "index": "2015",
+      "days": "244",
+      "n_stocks_median": "2230.0",
+      "vol_valid": "244",
+      "ret20_valid": "244",
+      "liq_valid": "244",
+      "pit_valid": "244"
+    },
+    {
+      "index": "2016",
+      "days": "244",
+      "n_stocks_median": "2337.0",
+      "vol_valid": "244",
+      "ret20_valid": "244",
+      "liq_valid": "244",
+      "pit_valid": "244"
+    },
+    {
+      "index": "2017",
+      "days": "244",
+      "n_stocks_median": "2383.0",
+      "vol_valid": "244",
+      "ret20_valid": "244",
+      "liq_valid": "244",
+      "pit_valid": "244"
+    },
+    {
+      "index": "2018",
+      "days": "243",
+      "n_stocks_median": "2418.0",
+      "vol_valid": "243",
+      "ret20_valid": "243",
+      "liq_valid": "243",
+      "pit_valid": "243"
+    },
+    {
+      "index": "2019",
+      "days": "244",
+      "n_stocks_median": "2548.0",
+      "vol_valid": "244",
+      "ret20_valid": "244",
+      "liq_valid": "244",
+      "pit_valid": "244"
+    },
+    {
+      "index": "2020",
+      "days": "243",
+      "n_stocks_median": "2531.0",
+      "vol_valid": "243",
+      "ret20_valid": "243",
+      "liq_valid": "243",
+      "pit_valid": "243"
+    },
+    {
+      "index": "2021",
+      "days": "243",
+      "n_stocks_median": "2523.0",
+      "vol_valid": "243",
+      "ret20_valid": "243",
+      "liq_valid": "243",
+      "pit_valid": "243"
+    },
+    {
+      "index": "2022",
+      "days": "242",
+      "n_stocks_median": "2486.0",
+      "vol_valid": "242",
+      "ret20_valid": "242",
+      "liq_valid": "242",
+      "pit_valid": "242"
+    },
+    {
+      "index": "2023",
+      "days": "242",
+      "n_stocks_median": "2450.0",
+      "vol_valid": "242",
+      "ret20_valid": "242",
+      "liq_valid": "242",
+      "pit_valid": "242"
+    },
+    {
+      "index": "2024",
+      "days": "242",
+      "n_stocks_median": "2412.5",
+      "vol_valid": "242",
+      "ret20_valid": "242",
+      "liq_valid": "242",
+      "pit_valid": "242"
+    },
+    {
+      "index": "2025",
+      "days": "243",
+      "n_stocks_median": "2379.0",
+      "vol_valid": "243",
+      "ret20_valid": "243",
+      "liq_valid": "243",
+      "pit_valid": "243"
+    },
+    {
+      "index": "2026",
+      "days": "144",
+      "n_stocks_median": "2367.0",
+      "vol_valid": "144",
+      "ret20_valid": "144",
+      "liq_valid": "144",
+      "pit_valid": "144"
+    }
+  ],
+  "notes": [
+    "市场收益用 2,606 只等权构造，无指数数据",
+    "PIT 分位用扩展窗口（≥250 日），避免全样本前视",
+    "流动性同比用 250 交易日滞后"
+  ]
+}
