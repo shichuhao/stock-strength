@@ -1,0 +1,31 @@
+{
+  "eligible_n": 2609,
+  "status": {
+    "L": 2373,
+    "D": 236
+  },
+  "in_basic": 2609,
+  "in_instruments": 2609,
+  "has_qlib_features": 2606,
+  "has_turnover_file": 2609,
+  "n_turnover_days_total": 2779281,
+  "stocks_with_zero_turnover_days": 4,
+  "delisted_n": 236,
+  "delist_agreement_all": {
+    "not_delisted": 2365,
+    "within_7d": 244
+  },
+  "delist_agreement_D": {
+    "within_7d": 236
+  },
+  "list_gap_stats_a_vs_b": {
+    "n_compared": 2609,
+    "exact": 2609,
+    "within_3d": 2609,
+    "max": 0
+  },
+  "code_reuse_suspects": 4,
+  "n_missing_qlib_features": 3,
+  "gate": "FAIL",
+  "note": "gate=PASS 要求：全部有 qlib 日线/在 basic/在 instruments；D 股 basic 退市日期与 instruments end 相差<=30d；上市日与 HF 首条 bar 相差<=180d（排除代码复用）"
+}
