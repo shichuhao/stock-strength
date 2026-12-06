@@ -1,0 +1,14 @@
+{
+  "2010_2014": {
+    "n": 59,
+    "explained_excess_change_bp": -34.68175844760524,
+    "long_div_gap_bp": 99.83799417039788,
+    "bench_div_gap_bp": 134.5197526180031
+  },
+  "2015_2026": {
+    "n": 139,
+    "explained_excess_change_bp": -13.741095280110265,
+    "long_div_gap_bp": 40.57145646062684,
+    "bench_div_gap_bp": 54.312551740737106
+  }
+}

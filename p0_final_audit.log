@@ -1,0 +1,8 @@
+日历检查: {"2010_2014": {"expected_days": 1212, "panel_days": 1212, "missing_days": [], "extra_days": [], "first_expected": "2010-01-04", "first_panel": "2010-01-04", "last_expected": "2014-12-31", "last_panel": "2014-12-31", "exact_match": true}, "2015_2026": {"expected_days": 2818, "panel_days": 2818, "missing_days": [], "extra_days": [], "first_expected": "2015-01-05", "first_panel": "2015-01-05", "last_expected": "2026-08-07", "last_panel": "2026-08-07", "exact_match": true}}
+归因: {"2010_2014": {"n": 59, "explained_excess_change_bp": -34.68175844760524, "long_div_gap_bp": 99.83799417039788, "bench_div_gap_bp": 134.5197526180031}, "2015_2026": {"n": 139, "explained_excess_change_bp": -13.741095280110265, "long_div_gap_bp": 40.57145646062684, "bench_div_gap_bp": 54.312551740737106}}
+指纹: {
+ "calendars_day_txt": "59e43c7ce35e33b6be70465d90280cf02787ff59a38152e4e77c8fbb8578abc2",
+ "stock_basic_csv": "a56bb8e30632eb7a0b4212708478bc2953997264a26421012afaafc9d599b519",
+ "universe_audit_csv": "1787ac76d5ffad576eeee0d7bf8b5b7c32e7f002ab4c79e97d0da0770f83d7b3",
+ "sample_manifest": "edcfae9f43534923a348aeb5fa2cf529408f77f286ed9a4673ab30db37d4e195"
+}

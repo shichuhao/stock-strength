@@ -1,0 +1,24 @@
+{
+  "2010_2014": {
+    "expected_days": 1212,
+    "panel_days": 1212,
+    "missing_days": [],
+    "extra_days": [],
+    "first_expected": "2010-01-04",
+    "first_panel": "2010-01-04",
+    "last_expected": "2014-12-31",
+    "last_panel": "2014-12-31",
+    "exact_match": true
+  },
+  "2015_2026": {
+    "expected_days": 2818,
+    "panel_days": 2818,
+    "missing_days": [],
+    "extra_days": [],
+    "first_expected": "2015-01-05",
+    "first_panel": "2015-01-05",
+    "last_expected": "2026-08-07",
+    "last_panel": "2026-08-07",
+    "exact_match": true
+  }
+}
