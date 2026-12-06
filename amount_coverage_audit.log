@@ -1,0 +1,22 @@
+{
+  "panel": {
+    "n_stocks": 1753,
+    "n_calendar_days": 2818,
+    "n_stock_days": 4939954,
+    "window": [
+      "2015-01-05",
+      "2026-08-07"
+    ]
+  },
+  "n_price_valid": 3893195,
+  "n_turnover_finite": 3958988,
+  "n_price_and_turnover_valid": 3892540,
+  "conditional_coverage_pct": 99.98317577208437,
+  "unconditional_coverage_pct": 80.1422037533143,
+  "per_stock_min_conditional": 75.7238307349666,
+  "per_stock_p05_conditional": 100.0,
+  "per_stock_median_conditional": 100.0,
+  "inequality_check": "n_price_and_turnover_valid <= n_price_valid <= 4939954  ✅",
+  "source": "价格=O:/data/qlib_cn/ext/cn_data close.day.bin；成交额=O:/data/hf-ashare-1min 与 gap 分钟 turnover 按交易日求和",
+  "note": "取代 BR11_AUDIT_FIX.md 中来自另一套口径的 5,157,910 / 100% 声明"
+}

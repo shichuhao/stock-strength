@@ -79,7 +79,7 @@ def build_panel() -> tuple[pd.DataFrame, pd.DatetimeIndex]:
     panel["raw_close"] = panel["adj"] * panel["K"] / panel["fac"]
     panel["buy_blocked"] = panel["raw_open"] >= panel["up_lim"] - 1e-6
     panel["exit_limit_down"] = panel["raw_close"] <= panel["down_lim"] + 1e-6
-    # 用 HF 原始成交额（volume*原始close，单位 CNY），不再用复权价或假设 vol*100
+    # 读取 HF/GAP 原始分钟 turnover 字段并按交易日求和（单位 CNY），不重算 volume*close
     amt_parts = []
     for p in (ROOT / "output" / "daily_panel" / "parts").glob("*.parquet"):
         a = pd.read_parquet(p, columns=["date", "turnover"])
