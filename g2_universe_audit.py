@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent
 Q = Path("O:/data/qlib_cn/ext/cn_data")
 META = Path("O:/data/hf-ashare-1min/metadata")
 DP = ROOT / "output" / "daily_panel" / "parts"
-OUT = ROOT / "output" / "g2_universe_audit_ex3"
+OUT = ROOT / "output" / "g2_universe_audit_gateA"
 # Shi 明确批准：排除窗口内有交易但无 qlib 日线的 3 只退市股
 # 排除理由：无价格数据无法按 B-R.1.1 口径计算收益；名单与理由写入产物，不静默剔除
 EXCLUDE = {"600003": "无 qlib 日线（2010-02-26 退市，窗口内34日成交额）",
@@ -161,15 +161,22 @@ def main() -> int:
         "n_missing_qlib_features": int((~df.has_qlib_features).sum()),
         "remaining_code_reuse_symbols": df.loc[df.listing_vs_hf_first_gap_days.fillna(0) > 180,
                                                  "symbol"].tolist(),
+        "code_reuse_zero_turnover": bool((df.loc[
+            df.listing_vs_hf_first_gap_days.fillna(0) > 180,
+            "n_turnover_days_2010_2014"] == 0).all()),
         "gate": "PASS" if (
             df.has_qlib_features.sum() == len(df) and
             df.in_basic.sum() == len(df) and
             df.in_instruments.sum() == len(df) and
             (D.delist_agree.isin(["within_7d", "within_30d"])).sum() == len(D) and
-            (df.listing_vs_hf_first_gap_days.fillna(0) <= 180).all()
+            (df.loc[df.listing_vs_hf_first_gap_days.fillna(0) > 180,
+                    "n_turnover_days_2010_2014"] == 0).all()
         ) else "FAIL",
+        "gate_rule": "方案A（Shi 2026-12-06 批准）：代码复用疑点若窗口内 HF 成交额=0，"
+                     "则被 B-R.1.1 既有流动性门槛 amt20>=2000万 自动排除，"
+                     "视为不构成污染；不新增排除规则",
         "note": "gate=PASS 要求：全部有 qlib 日线/在 basic/在 instruments；D 股 basic 退市日期与 "
-                "instruments end 相差<=30d；上市日与 HF 首条 bar 相差<=180d（排除代码复用）",
+                "instruments end 相差<=30d；代码复用疑点窗口内成交额均为0（自动排除）",
     }
     (OUT / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                      encoding="utf-8")

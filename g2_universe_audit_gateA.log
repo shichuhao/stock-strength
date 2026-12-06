@@ -1,0 +1,50 @@
+A) 资格股票 2609 - 显式排除 3 = 2606
+{
+  "eligible_n": 2606,
+  "explicit_exclusion": {
+    "n_before": 2609,
+    "n_removed": 3,
+    "list": {
+      "600003": "无 qlib 日线（2010-02-26 退市，窗口内34日成交额）",
+      "000787": "无 qlib 日线（2013-02-08 退市，窗口内754日成交额）",
+      "000805": "无 qlib 日线（2013-03-27 退市，窗口内782日成交额）"
+    },
+    "authorized_by": "Shi 2026-12-06 明确批准"
+  },
+  "status": {
+    "L": 2373,
+    "D": 233
+  },
+  "in_basic": 2606,
+  "in_instruments": 2606,
+  "has_qlib_features": 2606,
+  "has_turnover_file": 2606,
+  "n_turnover_days_total": 2777711,
+  "stocks_with_zero_turnover_days": 4,
+  "delisted_n": 233,
+  "delist_agreement_all": {
+    "not_delisted": 2365,
+    "within_7d": 241
+  },
+  "delist_agreement_D": {
+    "within_7d": 233
+  },
+  "list_gap_stats_a_vs_b": {
+    "n_compared": 2606,
+    "exact": 2606,
+    "within_3d": 2606,
+    "max": 0
+  },
+  "code_reuse_suspects": 4,
+  "n_missing_qlib_features": 0,
+  "remaining_code_reuse_symbols": [
+    "601360",
+    "001872",
+    "001914",
+    "302132"
+  ],
+  "code_reuse_zero_turnover": true,
+  "gate": "PASS",
+  "gate_rule": "方案A（Shi 2026-12-06 批准）：代码复用疑点若窗口内 HF 成交额=0，则被 B-R.1.1 既有流动性门槛 amt20>=2000万 自动排除，视为不构成污染；不新增排除规则",
+  "note": "gate=PASS 要求：全部有 qlib 日线/在 basic/在 instruments；D 股 basic 退市日期与 instruments end 相差<=30d；代码复用疑点窗口内成交额均为0（自动排除）"
+}
