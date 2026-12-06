@@ -24,7 +24,12 @@ ROOT = Path(__file__).resolve().parent
 Q = Path("O:/data/qlib_cn/ext/cn_data")
 META = Path("O:/data/hf-ashare-1min/metadata")
 DP = ROOT / "output" / "daily_panel" / "parts"
-OUT = ROOT / "output" / "g2_universe_audit"
+OUT = ROOT / "output" / "g2_universe_audit_ex3"
+# Shi 明确批准：排除窗口内有交易但无 qlib 日线的 3 只退市股
+# 排除理由：无价格数据无法按 B-R.1.1 口径计算收益；名单与理由写入产物，不静默剔除
+EXCLUDE = {"600003": "无 qlib 日线（2010-02-26 退市，窗口内34日成交额）",
+           "000787": "无 qlib 日线（2013-02-08 退市，窗口内754日成交额）",
+           "000805": "无 qlib 日线（2013-03-27 退市，窗口内782日成交额）"}
 S, E = pd.Timestamp("2010-01-04"), pd.Timestamp("2014-12-31")
 
 
@@ -49,7 +54,9 @@ def main() -> int:
     cov["delist_auth"] = cov.delisting_date.fillna(cov.delist_date_b0)
     elig = cov[(cov.listing_date <= E) &
                ((cov.delisting_date.isna()) | (cov.delisting_date >= S))].copy()
-    print(f"A) 资格股票 {len(elig)}", flush=True)
+    n_before_exclude = len(elig)
+    elig = elig[~elig.symbol.isin(EXCLUDE)].copy()
+    print(f"A) 资格股票 {n_before_exclude} - 显式排除 {n_before_exclude - len(elig)} = {len(elig)}", flush=True)
 
     basic = pd.read_csv(Q / "stock_basic.csv", dtype={"symbol": str, "ts_code": str})
     basic["code"] = basic.ts_code.str[:6]
@@ -131,6 +138,9 @@ def main() -> int:
     D = df[df.status_a == "D"]
     summary = {
         "eligible_n": int(len(df)),
+        "explicit_exclusion": {"n_before": n_before_exclude, "n_removed": n_before_exclude - len(df),
+                               "list": EXCLUDE,
+                               "authorized_by": "Shi 2026-12-06 明确批准"},
         "status": df.status_a.value_counts().to_dict(),
         "in_basic": int(df.in_basic.sum()),
         "in_instruments": int(df.in_instruments.sum()),
@@ -149,6 +159,8 @@ def main() -> int:
         },
         "code_reuse_suspects": int((df.listing_vs_hf_first_gap_days.fillna(0) > 180).sum()),
         "n_missing_qlib_features": int((~df.has_qlib_features).sum()),
+        "remaining_code_reuse_symbols": df.loc[df.listing_vs_hf_first_gap_days.fillna(0) > 180,
+                                                 "symbol"].tolist(),
         "gate": "PASS" if (
             df.has_qlib_features.sum() == len(df) and
             df.in_basic.sum() == len(df) and
