@@ -1,0 +1,190 @@
+{
+  "tests": {
+    "600519": {
+      "label": "现金分红（21 次）",
+      "n_days": 4061,
+      "factor_first": 4.6020002365112305,
+      "factor_last": 8.646300315856934,
+      "factor_monotonic_nondecreasing": false,
+      "factor_n_jumps_gt1p005": 21,
+      "up_over_close": {
+        "median": 1.100048303604126,
+        "p05": 1.0654726028442383,
+        "p95": 1.1304577589035034
+      },
+      "dn_over_close": {
+        "median": 0.900023341178894,
+        "p05": 0.8717508316040039,
+        "p95": 0.9248960018157959
+      },
+      "p02_vs_akshare_hfq": {
+        "n_overlap": 4061,
+        "rel_diff_median": 6.883299066107498e-05,
+        "rel_diff_p95": 0.00013180618575513717,
+        "rel_diff_max": 0.0012347497024693917,
+        "end_ratio_mine": 13.914983749389648,
+        "end_ratio_akshare": 13.914977035958328
+      },
+      "p01_close_vs_akshare_raw": {
+        "n": 4061,
+        "rel_diff_median": 1.4366283718203476e-08,
+        "rel_diff_p95": 4.071385384385451e-08
+      }
+    },
+    "601398": {
+      "label": "现金分红（20 次）",
+      "n_days": 4054,
+      "factor_first": 1.065999984741211,
+      "factor_last": 2.5546000003814697,
+      "factor_monotonic_nondecreasing": false,
+      "factor_n_jumps_gt1p005": 19,
+      "up_over_close": {
+        "median": 1.100000023841858,
+        "p05": 1.0793344736099244,
+        "p95": 1.1195956826210023
+      },
+      "dn_over_close": {
+        "median": 0.8999999761581421,
+        "p05": 0.8829289585351944,
+        "p95": 0.9161586552858353
+      },
+      "p02_vs_akshare_hfq": {
+        "n_overlap": 4054,
+        "rel_diff_median": 0.001709319492282023,
+        "rel_diff_p95": 0.0036515710380368026,
+        "rel_diff_max": 0.004130201790530023,
+        "end_ratio_mine": 3.7088756561279297,
+        "end_ratio_akshare": 3.7232924693520144
+      },
+      "p01_close_vs_akshare_raw": {
+        "n": 4054,
+        "rel_diff_median": 2.1674416261774354e-08,
+        "rel_diff_p95": 4.631530892140745e-08
+      }
+    },
+    "002415": {
+      "label": "送转（5 次约 2.0 倍）",
+      "n_days": 3916,
+      "factor_first": 1.0,
+      "factor_last": 24.75189971923828,
+      "factor_monotonic_nondecreasing": false,
+      "factor_n_jumps_gt1p005": 19,
+      "up_over_close": {
+        "median": 1.099672555923462,
+        "p05": 1.0574967563152313,
+        "p95": 1.13854518532753
+      },
+      "dn_over_close": {
+        "median": 0.8997650146484375,
+        "p05": 0.865229919552803,
+        "p95": 0.9315663725137711
+      },
+      "p02_vs_akshare_hfq": {
+        "n_overlap": 3916,
+        "rel_diff_median": 0.0004121445553264473,
+        "rel_diff_p95": 0.0005775449860175442,
+        "rel_diff_max": 0.0005971825421841253,
+        "end_ratio_mine": 9.806501388549805,
+        "end_ratio_akshare": 9.809349444647868
+      },
+      "p01_close_vs_akshare_raw": {
+        "n": 3916,
+        "rel_diff_median": 1.98016136820911e-08,
+        "rel_diff_p95": 4.537623121692036e-08
+      }
+    },
+    "002594": {
+      "label": "送转（2025-07-29 3.04 倍）",
+      "n_days": 3695,
+      "factor_first": 1.0,
+      "factor_last": 3.1617000102996826,
+      "factor_monotonic_nondecreasing": true,
+      "factor_n_jumps_gt1p005": 3,
+      "up_over_close": {
+        "median": 1.100188970565796,
+        "p05": 1.0481136798858643,
+        "p95": 1.1460123300552367
+      },
+      "dn_over_close": {
+        "median": 0.9001525640487671,
+        "p05": 0.8575732350349426,
+        "p95": 0.9377687036991119
+      },
+      "p02_vs_akshare_hfq": {
+        "n_overlap": 3695,
+        "rel_diff_median": 0.00014255550612757704,
+        "rel_diff_p95": 0.0006900152061014999,
+        "rel_diff_max": 0.0007247373851161561,
+        "end_ratio_mine": 10.349752426147461,
+        "end_ratio_akshare": 10.351669941060903
+      },
+      "p01_close_vs_akshare_raw": {
+        "n": 3695,
+        "rel_diff_median": 1.8764651388281095e-08,
+        "rel_diff_p95": 4.3164891327940325e-08
+      }
+    },
+    "600036": {
+      "label": "配股（2010 年大行配股）+ 分红",
+      "n_days": 4046,
+      "factor_first": 3.200000047683716,
+      "factor_last": 6.660799980163574,
+      "factor_monotonic_nondecreasing": false,
+      "factor_n_jumps_gt1p005": 18,
+      "up_over_close": {
+        "median": 1.1005027294158936,
+        "p05": 1.0681034922599792,
+        "p95": 1.1288321614265442
+      },
+      "dn_over_close": {
+        "median": 0.9004116058349609,
+        "p05": 0.8738271743059158,
+        "p95": 0.9235899746417999
+      },
+      "p02_vs_akshare_hfq": {
+        "n_overlap": 4046,
+        "rel_diff_median": 9.070490780345981e-05,
+        "rel_diff_p95": 0.000394774720702319,
+        "rel_diff_max": 0.0009250649391698622,
+        "end_ratio_mine": 4.849389553070068,
+        "end_ratio_akshare": 4.850741063644289
+      },
+      "p01_close_vs_akshare_raw": {
+        "n": 4046,
+        "rel_diff_median": 2.109648877812731e-08,
+        "rel_diff_p95": 4.5972796347548694e-08
+      }
+    },
+    "000526": {
+      "label": "对照：factor 恒定",
+      "n_days": 3540,
+      "factor_first": 2.4709999561309814,
+      "factor_last": 2.4709999561309814,
+      "factor_monotonic_nondecreasing": true,
+      "factor_n_jumps_gt1p005": 0,
+      "up_over_close": {
+        "median": 1.09975004196167,
+        "p05": 1.0339389503002168,
+        "p95": 1.1526368916034697
+      },
+      "dn_over_close": {
+        "median": 0.9011991620063782,
+        "p05": 0.8497937679290771,
+        "p95": 0.9527849614620209
+      },
+      "p02_vs_akshare_hfq": {
+        "n_overlap": 3540,
+        "rel_diff_median": 0.0001064049946045947,
+        "rel_diff_p95": 0.00021348649563091563,
+        "rel_diff_max": 0.0003850403808343635,
+        "end_ratio_mine": 2.7469322681427,
+        "end_ratio_akshare": 2.746509463233013
+      },
+      "p01_close_vs_akshare_raw": {
+        "n": 3540,
+        "rel_diff_median": 2.1037556641179123e-08,
+        "rel_diff_p95": 4.5011730598343286e-08
+      }
+    }
+  }
+}

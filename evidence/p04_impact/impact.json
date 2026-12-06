@@ -1,0 +1,18 @@
+{
+  "2010_2014": {
+    "n_cross_sections": 59,
+    "spearman_new_vs_old_median": 0.9855926735408127,
+    "top_quintile_overlap": 0.9225139146640955,
+    "bottom_quintile_overlap": 0.9719258314368009,
+    "ic_new_median": 0.04985338538290016,
+    "ic_old_median": 0.050774411334123346
+  },
+  "2015_2026": {
+    "n_cross_sections": 139,
+    "spearman_new_vs_old_median": 0.9969730602816915,
+    "top_quintile_overlap": 0.963707433961024,
+    "bottom_quintile_overlap": 0.9839912568111624,
+    "ic_new_median": 0.042398421941394246,
+    "ic_old_median": 0.04049628520431972
+  }
+}
