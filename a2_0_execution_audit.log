@@ -1,0 +1,46 @@
+{
+  "sample_n": 150,
+  "seed": 20261209,
+  "periods": {
+    "2010_2014": {
+      "stock_days": 162316,
+      "suspended_pct": 0.6518149781906898,
+      "missing_minutes_pct": 0.0,
+      "limit_up_open_pct": 62.91862786170187,
+      "limit_up_sealed_pct_of_open": 0.25360580453748766,
+      "limit_up_broke_pct_of_open": 99.74639419546251,
+      "limit_dn_close_pct": 0.07824244067128318,
+      "limit_dn_sealed_pct_of_close": 22.04724409448819,
+      "limit_dn_broke_pct_of_close": 77.95275590551181,
+      "amount_available_pct": 99.34818502180931
+    },
+    "2015_2026": {
+      "stock_days": 409914,
+      "suspended_pct": 1.617900340071332,
+      "missing_minutes_pct": 0.034153505369418954,
+      "limit_up_open_pct": 6.6060197992749705,
+      "limit_up_sealed_pct_of_open": 2.2305107278703056,
+      "limit_up_broke_pct_of_open": 97.76948927212969,
+      "limit_dn_close_pct": 16.585430114609405,
+      "limit_dn_sealed_pct_of_close": 0.6207160297708352,
+      "limit_dn_broke_pct_of_close": 99.37928397022915,
+      "amount_available_pct": 98.38209965992867
+    }
+  },
+  "verdict": {
+    "verifiable": [
+      "停牌（无 bar）",
+      "分钟缺失",
+      "开盘价是否等于涨停价",
+      "全天是否封死在涨停/跌停（high/low 判定）",
+      "分钟成交额（参与率）"
+    ],
+    "proxy_only": [
+      "能否真正买入（无盘口/委托队列，只能按价格推断）",
+      "能否真正卖出（同上）",
+      "部分成交与排队",
+      "滑点"
+    ],
+    "conclusion": "现有分钟 OHLCV 只能做执行代理；不得声称已完成真实执行验证"
+  }
+}
