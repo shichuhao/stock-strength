@@ -1,0 +1,54 @@
+{
+  "window": [
+    "2010-01-04",
+    "2014-12-31"
+  ],
+  "n_days": 1212,
+  "universe_n": 2606,
+  "universe_source": "G2 gateA PASS (2606, ex3)",
+  "signals": {
+    "rev_20": {
+      "n_cohorts": 59,
+      "gross_ls_bp": 60.472431282363985,
+      "net_ls_bp": 60.472431282363985,
+      "gross_long_bp": 82.11554358791041,
+      "net_long_bp": 61.91554358791041,
+      "net_bench_bp": 25.204808359987982,
+      "excess_bp": 36.71073522792244,
+      "excess_ci95_bp": [
+        21.552959096073465,
+        93.52189808982607
+      ],
+      "bootstrap_block": 20,
+      "bootstrap_reps": 4000,
+      "bootstrap_seed": 20261207,
+      "pass_preregistered": true,
+      "entry_block_rate": 0.16000664157626743,
+      "exit_unvaluable_total": 839,
+      "exit_limit_down_total": 4130,
+      "n_entered_total": 30066
+    },
+    "rev_60": {
+      "n_cohorts": 19,
+      "gross_ls_bp": 166.30371376630063,
+      "net_ls_bp": 166.30371376630063,
+      "gross_long_bp": 199.08061937840188,
+      "net_long_bp": 178.8806193784019,
+      "net_bench_bp": 51.660875934965595,
+      "excess_bp": 127.21974344343633,
+      "excess_ci95_bp": [
+        123.78716267536058,
+        303.4128946308593
+      ],
+      "bootstrap_block": 60,
+      "bootstrap_reps": 4000,
+      "bootstrap_seed": 20261207,
+      "pass_preregistered": true,
+      "entry_block_rate": 0.1578757225433526,
+      "exit_unvaluable_total": 434,
+      "exit_limit_down_total": 1516,
+      "n_entered_total": 9216
+    }
+  },
+  "note": "历史留出验证（非严格前向OOS）；MTM估值、统一假设成本、非可实现收益"
+}

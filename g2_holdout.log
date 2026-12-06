@@ -1,0 +1,4 @@
+窗口 1212 日 | 候选 2606 只
+面板 2,779,579 行
+rev_20: cohorts=59 excess=+36.71bp CI95=[+21.55,+93.52] PASS=True | net_long=+61.92 bench=+25.20 block=16.0%
+rev_60: cohorts=19 excess=+127.22bp CI95=[+123.79,+303.41] PASS=True | net_long=+178.88 bench=+51.66 block=15.8%
