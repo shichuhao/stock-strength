@@ -1,0 +1,31 @@
+窗口 1212 交易日 2010-01-04~2014-12-31
+{
+  "window": [
+    "2010-01-04",
+    "2014-12-31"
+  ],
+  "n_days": 1212,
+  "stocks_with_data": 1012,
+  "field_coverage_pct": {
+    "open": 100.0,
+    "close": 100.0,
+    "factor": 100.0,
+    "up_lim": 100.0,
+    "down_lim": 100.0
+  },
+  "turnover_coverage_pct": 99.93310015207066,
+  "stock_days_with_close": 1067267,
+  "survivorship": {
+    "eligible_universe_2010_2014": 2609,
+    "fixed_sample_size": 1753,
+    "fixed_sample_in_eligible": 1012,
+    "fixed_sample_with_data_in_window": 1012,
+    "fixed_sample_not_in_eligible": 741,
+    "fixed_sample_status": {
+      "L": 1651,
+      "D": 102
+    },
+    "coverage_of_eligible_by_fixed": 0.3878880797240322,
+    "note": "固定名单来自 2026 视角的 universe；若早期退市股未被纳入，会产生幸存者偏差暴露"
+  }
+}
