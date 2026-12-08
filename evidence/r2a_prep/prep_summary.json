@@ -1,0 +1,34 @@
+{
+  "coverage": {
+    "cohorts_total": 175,
+    "cohorts_state_valid": 175,
+    "cohorts_m3_ge100": 175,
+    "beta_attrition_mean": 86.77142857142857,
+    "n_final_m3_min": 1133,
+    "n_final_m3_median": 2363.0
+  },
+  "prototype": {
+    "stage1_M0": 10,
+    "stage1_M1": 10,
+    "stage1_M2": 0,
+    "stage1_M3": 10,
+    "stage2": 1,
+    "n_cohorts_tested": 10,
+    "errors": [],
+    "stage2_window": [
+      "2012-02-21",
+      "2014-07-14"
+    ]
+  },
+  "consistency_checklist": {
+    "state_labels_reused_from_a_prime": true,
+    "cohort_calendar_anchor_2012_02_21_every20": true,
+    "common_sample_rule_m3_strictest": true,
+    "beta_pit_window_250d_min150": true,
+    "zscore_winsorize_1pct": true,
+    "industry_fe_min20_other": true,
+    "seeds_p1_20261213_p2_20261214": true,
+    "bootstrap_not_run": true,
+    "no_coefficients_recorded": true
+  }
+}
