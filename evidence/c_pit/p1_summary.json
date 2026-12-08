@@ -1,0 +1,12 @@
+{
+  "sampled": 15,
+  "correct": 9,
+  "wrong": 6,
+  "unresolved": 0,
+  "p1_accuracy": 0.6,
+  "wrong_patterns": {
+    "year_column_off_by_one": 5,
+    "semantic_narrative_misread": 1
+  },
+  "note": "5 条错误均为新值取到前一年列，旧值本来正确 -> P0 引入系统性回归"
+}
