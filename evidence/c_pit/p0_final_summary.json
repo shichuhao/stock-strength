@@ -1,0 +1,17 @@
+{
+  "total": 193,
+  "status_counts": {
+    "verified": 73,
+    "changed": 49,
+    "unresolved": 48,
+    "recovered_full": 23
+  },
+  "usable_values": 145,
+  "usable_ratio": 0.7513,
+  "resolved_from_summary": 170,
+  "resolved_from_full": 23,
+  "changed_values": 49,
+  "protected_6_ok": true,
+  "unresolved_needs_ocr": 48,
+  "note": "verification_status: verified=与旧值一致; changed=已修正; recovered_full=摘要失败后由正文年报恢复; unresolved=需OCR"
+}
