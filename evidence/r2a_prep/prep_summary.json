@@ -16,12 +16,14 @@
     "stage1_M2": 10,
     "stage1_M3": 10,
     "stage1_rank_ok": 40,
-    "stage2": 1,
+    "stage2_real": 1,
     "n_cohorts_tested": 10,
-    "stage2_window": [
-      "2012-02-21",
-      "2014-07-14"
-    ],
+    "stage2_input_cohorts": 10,
+    "stage2_state_counts": {
+      "low": 3,
+      "mid": 3,
+      "high": 4
+    },
     "errors": []
   },
   "consistency_checklist": {

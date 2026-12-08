@@ -131,9 +131,11 @@ def main() -> int:
 
     # ---- 小规模原型（含 M2 路径、满秩检查）----
     proto = {"stage1_M0": 0, "stage1_M1": 0, "stage1_M2": 0, "stage1_M3": 0,
-             "stage1_rank_ok": 0, "stage2": 0, "n_cohorts_tested": 0,
-             "stage2_window": None, "errors": []}
+             "stage1_rank_ok": 0, "stage2_real": 0, "n_cohorts_tested": 0,
+             "stage2_input_cohorts": 0, "stage2_state_counts": {},
+             "errors": []}
     tested = 0
+    real_slopes = []
     for sel in ([d for d in signals if d <= pd.Timestamp("2018-12-31")][:5],
                 [d for d in signals if d >= pd.Timestamp("2019-01-01")][:5]):
         for t in sel:
@@ -170,33 +172,35 @@ def main() -> int:
                     proto[f"stage1_{name}"] += 1
                     if rank_ok:
                         proto["stage1_rank_ok"] += 1
+                    if name == "M3":
+                        st_t = state_a.get(t)
+                        if not pd.isna(st_t):
+                            real_slopes.append((str(st_t), float(c[1])))
                 tested += 1
             except Exception as e:
                 proto["errors"].append(f"{t.date()}: {str(e)[:80]}")
-    # 第二阶段原型（占位 beta，仅机械验证；窗口需含三状态）
-    seg = covdf[covdf.state.notna() & (covdf.n_final_m3 >= 100)]
-    states = np.array(seg.state.tolist())
-    found = None
-    for i in range(len(states) - 29):
-        if len(set(states[i:i + 30])) == 3:
-            found = i; break
-    if found is not None:
-        try:
-            rng = np.random.Generator(np.random.PCG64(999))
-            fake = rng.normal(size=30)
-            Hi = (states[found:found + 30] == "high").astype(float)
-            Lo = (states[found:found + 30] == "low").astype(float)
-            Z = np.column_stack([np.ones(30), Hi, Lo])
-            c2, *_ = np.linalg.lstsq(Z, fake, rcond=None)
-            proto["stage2"] = int(bool(np.isfinite(c2).all()
-                                       and np.linalg.matrix_rank(Z) == 3))
-            proto["stage2_window"] = [str(seg.date.iloc[found].date()),
-                                      str(seg.date.iloc[found + 29].date())]
-        except Exception as e:
-            proto["errors"].append(f"stage2: {str(e)[:80]}")
-    else:
-        proto["errors"].append("30窗口未凑齐三状态")
+    # 第二阶段原型：用第一阶段真实 M3 斜率串联（不使用随机数）
     proto["n_cohorts_tested"] = tested
+    proto["stage2_input_cohorts"] = len(real_slopes)
+    if real_slopes:
+        st_arr = np.array([s for s, _ in real_slopes])
+        proto["stage2_state_counts"] = {s: int((st_arr == s).sum())
+                                        for s in ("low", "mid", "high")}
+        if len(set(st_arr)) == 3:
+            try:
+                b = np.array([v for _, v in real_slopes], float)
+                Hi = (st_arr == "high").astype(float)
+                Lo = (st_arr == "low").astype(float)
+                Z = np.column_stack([np.ones(len(b)), Hi, Lo])
+                c2, *_ = np.linalg.lstsq(Z, b, rcond=None)
+                proto["stage2_real"] = int(bool(np.isfinite(c2).all()
+                                                and np.linalg.matrix_rank(Z) == 3))
+            except Exception as e:
+                proto["errors"].append(f"stage2_real: {str(e)[:80]}")
+        else:
+            proto["errors"].append("测试 cohort 状态不足三态，未用随机数替代")
+    else:
+        proto["errors"].append("无可用第一阶段斜率")
 
     # ---- 程序化一致性清单 ----
     state_prep = pd.Series(covdf.state.values, index=pd.to_datetime(covdf.date))
@@ -242,8 +246,8 @@ def main() -> int:
     }
     # 输出 schema 检查：原型结果只允许计数/标志字段，禁止任何系数类浮点
     allowed = {"stage1_M0", "stage1_M1", "stage1_M2", "stage1_M3",
-               "stage1_rank_ok", "stage2", "n_cohorts_tested",
-               "stage2_window", "errors"}
+               "stage1_rank_ok", "stage2_real", "n_cohorts_tested",
+               "stage2_input_cohorts", "stage2_state_counts", "errors"}
     checklist["no_coefficients_in_output_schema"] = bool(
         set(proto) <= allowed
         and not any(isinstance(v, float) for v in proto.values()
