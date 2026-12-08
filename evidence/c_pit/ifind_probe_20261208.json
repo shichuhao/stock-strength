@@ -1,0 +1,23 @@
+{
+  "time": "2026-12-08T17:49+01:00",
+  "auth": "connector ifind-mcp re-authorized; no 401",
+  "calls": [
+    {
+      "tool": "get_security_indicators",
+      "query": "贵州茅台(600519) 2023年归母净利润，及2024-04-03披露日/2024-01-01观察日可见值",
+      "resp_code": 1,
+      "resp_msg": "success",
+      "answer": "当前账户MCP请求用量已耗尽，可以访问ifind-mcp官网，在产品订阅界面选购/升级权益，或在个人中心页面加购增量包来获取更多请求次数权益。"
+    },
+    {
+      "tool": "get_stock_summary",
+      "query": "贵州茅台最新一期归母净利润",
+      "resp_code": 1,
+      "resp_msg": "success",
+      "answer": "同上（用量已耗尽）"
+    }
+  ],
+  "conclusion": "authorization_ok_but_quota_exhausted",
+  "pit_verified": false,
+  "next": "在 https://mcp.51ifind.com/ 选购/升级权益或加购增量包后重跑 ifind_pit_probe.py"
+}

@@ -1,7 +1,8 @@
 # iFinD PIT 能力探测：现状与测试方案
 
 **时间**：2026-12-08
-**结论先行**：目前**无法实测**——密钥无效（HTTP 401），且本机缺少 QuantAPI 客户端。
+**结论先行**：授权已生效（不再 401），但**MCP 请求配额已耗尽**，仍无法实测 PIT。
+PIT 能力至今**未证实**。
 
 ---
 
@@ -11,7 +12,9 @@
 |---|---|
 | 环境变量 `IFIND_MCP_TOKEN` | 已设置 |
 | 技能配置 `config/mcp_config.json` 的 `auth_token` | 已设置（12 字符，疑似占位/过期） |
-| 调用 `listTools('stock')` | **HTTP 401 Gateway authentication failed** |
+| 调用 `listTools('stock')`（旧 token） | HTTP 401 Gateway authentication failed |
+| 重新授权后 `get_security_indicators` | ✅ 不再 401，返回"**MCP请求用量已耗尽**" |
+| 重新授权后 `get_stock_summary` | 同上（账号级配额耗尽） |
 | `mcp.json` 中是否配置 iFinD 服务 | ❌ 未配置（只有 connector-proxy / playwright / windows-mcp / desktop-touch / lighthouse-ops） |
 | 本机 `iFinDPy`（QuantAPI 客户端） | ❌ 未安装 |
 
