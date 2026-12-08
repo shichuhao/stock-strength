@@ -1,0 +1,25 @@
+{
+  "seed": 20261220,
+  "n": 30,
+  "pop_unverified": 98,
+  "pop_by_cat": {
+    "normal": 30,
+    "delisted": 23,
+    "high_send": 23,
+    "ST": 22
+  },
+  "alloc": {
+    "delisted": 8,
+    "high_send": 8,
+    "ST": 7,
+    "normal": 7
+  },
+  "sample_by_cat": {
+    "delisted": 8,
+    "high_send": 8,
+    "ST": 7,
+    "normal": 7
+  },
+  "exclusion": "P1/P2/P3 已用样本（30 条去重后）",
+  "verified_before": 44
+}
