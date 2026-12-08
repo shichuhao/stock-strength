@@ -1,0 +1,15 @@
+{
+  "total": 55,
+  "status_counts": {
+    "verified_F10一致": 35,
+    "verified_原文_无F10": 14,
+    "verified_原文_疑似重述": 3,
+    "unresolved_narrative_conflict": 1,
+    "verified_原文修正": 1,
+    "verified_原文一致": 1
+  },
+  "verified": 54,
+  "unresolved": 1,
+  "pending": 0,
+  "note": "A 类=与F10一致；C 类=原文已确认但与F10不同(疑似重述)；F 类=退市股无F10；600750/600753 经原文合并利润表核验后归入 verified；000632 保留未决"
+}
