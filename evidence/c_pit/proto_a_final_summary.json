@@ -1,0 +1,59 @@
+{
+  "sample_n": 20,
+  "years_expected_total": 320,
+  "counts": {
+    "no_announcement_true": 35,
+    "coverage_gap": 49,
+    "no_content": 0,
+    "parse_fail": 50,
+    "parsed": 186
+  },
+  "accuracy_overall": 0.5967741935483871,
+  "by_category": [
+    {
+      "category": "delisted",
+      "years_expected": 80,
+      "no_announcement_true": 33,
+      "coverage_gap": 11,
+      "parse_fail": 3,
+      "parsed": 44,
+      "correct": 21,
+      "accuracy": 0.4772727272727273,
+      "parsed_rate": 0.6376811594202898
+    },
+    {
+      "category": "high_send",
+      "years_expected": 80,
+      "no_announcement_true": 18,
+      "coverage_gap": 15,
+      "parse_fail": 11,
+      "parsed": 51,
+      "correct": 35,
+      "accuracy": 0.6862745098039216,
+      "parsed_rate": 0.7846153846153846
+    },
+    {
+      "category": "ST",
+      "years_expected": 80,
+      "no_announcement_true": 22,
+      "coverage_gap": 18,
+      "parse_fail": 23,
+      "parsed": 35,
+      "correct": 22,
+      "accuracy": 0.6285714285714286,
+      "parsed_rate": 0.5645161290322581
+    },
+    {
+      "category": "normal",
+      "years_expected": 80,
+      "no_announcement_true": 11,
+      "coverage_gap": 5,
+      "parse_fail": 13,
+      "parsed": 56,
+      "correct": 33,
+      "accuracy": 0.5892857142857143,
+      "parsed_rate": 0.7466666666666667
+    }
+  ],
+  "note": "参考值仅取 12-31 报告期（修正此前 Q1/Q3 覆盖年报的 bug）；准确率为自动比对，非人工逐条核对"
+}

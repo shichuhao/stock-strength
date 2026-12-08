@@ -1,0 +1,37 @@
+[列表 1/20] 600823 公告1750 年报年数11
+[列表 2/20] 002288 公告1900 年报年数14
+[列表 3/20] 002464 公告1850 年报年数12
+[列表 4/20] 600385 公告1000 年报年数9
+[列表 5/20] 600291 公告150 年报年数1
+[列表 6/20] 000507 公告2000 年报年数12
+[列表 7/20] 002663 公告2000 年报年数14
+[列表 8/20] 300388 公告2000 年报年数11
+[列表 9/20] 603369 公告1194 年报年数11
+[列表 10/20] 601699 公告1200 年报年数15
+[列表 11/20] 000632 公告1850 年报年数17
+[列表 12/20] 600753 公告500 年报年数4
+[列表 13/20] 600678 公告2000 年报年数10
+[列表 14/20] 000752 公告2000 年报年数16
+[列表 15/20] 000911 公告2000 年报年数12
+[列表 16/20] 600750 公告1450 年报年数13
+[列表 17/20] 600579 公告2000 年报年数12
+[列表 18/20] 002200 公告2000 年报年数12
+[列表 19/20] 000695 公告1750 年报年数16
+[列表 20/20] 600338 公告1750 年报年数16
+参考值完成
+待抓取 236 条，无公告 84 条
+  正文 50/236
+  正文 100/236
+  正文 150/236
+  正文 200/236
+Traceback (most recent call last):
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\c_pit_proto_a.py", line 227, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\c_pit_proto_a.py", line 195, in main
+    c = p[p.correct == True]  # noqa: E712
+          ^^^^^^^^^
+  File "C:\Users\hh\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\generic.py", line 6206, in __getattr__
+    return object.__getattribute__(self, name)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'correct'. Did you mean: 'corrwith'?

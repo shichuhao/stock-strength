@@ -1,0 +1,30 @@
+任务 236，无公告 84
+  PDF 30/236
+MuPDF error: format error: No default Layer config
+
+  PDF 60/236
+  PDF 90/236
+MuPDF error: format error: No default Layer config
+
+  PDF 120/236
+  PDF 150/236
+  PDF 180/236
+  PDF 210/236
+ category  years_expected  no_announcement_true  coverage_gap  no_content  parse_fail  parsed  correct  accuracy  parsed_rate
+ delisted              80                    33            11           0          10      37        7  0.189189     0.536232
+high_send              80                    18            15           0          26      36        5  0.138889     0.553846
+       ST              80                    22            18           0          29      29        4  0.137931     0.467742
+   normal              80                    11             5           0          28      41        3  0.073171     0.546667
+{
+  "years_expected_total": 320,
+  "counts": {
+    "no_announcement_true": 35,
+    "coverage_gap": 49,
+    "no_content": 0,
+    "parse_fail": 93,
+    "parsed": 143
+  },
+  "accuracy_overall": 0.13286713286713286,
+  "revision_observed": 40,
+  "note": "准确率=与 AkShare 比对（相对误差<1%），非人工逐条核对；PDF 为年报摘要优先"
+}
