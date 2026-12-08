@@ -1,4 +1,6 @@
-# A-prime 终版预注册协议（v1.5 FINAL）
+# A-prime 终版预注册协议（v1.5.1 FINAL）
+
+> **变更记录**：v1.5.1 仅新增 §5.7（随机数生成器与 A/B 随机流），其余条款零修改。v1.5 及更早版本作废留档。
 
 **日期**：2026-12-08
 **取代**：v1 / v1.1 / v1.2 / v1.3 / v1.4（全部作废，仅留档）
@@ -135,6 +137,39 @@ P1、P2 **分别抽样、分别检验**，不拼接。
 状态内 CI 来自 **B 套完整时间轴联合重抽样**，
 **不再过滤出单状态序列**（过滤会把相隔数百交易日的 cohort 当成相邻）。
 P1 high 仅 18 cohort / 6 块，须标注 CI 不确定性更高。
+
+### 5.7 随机数生成器与 A/B 随机流（v1.5.1 新增）
+
+| 项 | 定义 |
+|---|---|
+| 生成器 | NumPy `Generator(PCG64)`，不接受其他实现 |
+| 种子 | **P1：`PCG64(20261211)`；P2：`PCG64(20261212)`**（两期独立随机流） |
+| **共同随机数（CRN）** | 同一时期内，**A 套与 B 套使用完全相同的 block 起点序列**——
+第 k 次候选重复在两套中取**相同**的 3-cohort 起点索引；
+两套唯一的差别是收益序列是否中心化（`y^(0)` vs `y`） |
+| 有效性判定 | 有效性只取决于被抽 cohort 的**状态构成**，而状态构成由起点索引唯一决定
+→ **A、B 的有效/无效判定完全一致** |
+| 计数 | 两套各自独立累计有效重复，直至各 4,000 次；
+由于 CRN，两套的有效重复索引集合相同 |
+| 禁止 | A、B 使用不同起点序列；改变种子；用 Python `random` 或其他 RNG 实现 |
+
+**实现伪代码**（约束实现者，非唯一写法）：
+
+```python
+rng = np.random.Generator(np.random.PCG64(seed))   # seed: P1=20261211, P2=20261212
+valid_a = valid_b = 0
+while valid_a < 4000 or valid_b < 4000:
+    starts = rng.integers(0, n, size=B)            # B = ceil(n/3)，两套共用同一 starts
+    idx    = build_circular_indices(starts, 3, n)  # 拼接后截取前 n
+    states = state[idx]
+    if set(states) != {"low", "mid", "high"}:
+        continue                                    # 两套同时无效，跳过
+    q_star  = compute_Q(states, y0[idx])           # A 套：中心化序列
+    d_star  = compute_D(states, y[idx])            # B 套：原始序列
+    mu_s_star[states] 各自累计                    # B 套同时累计 μ_s*
+    valid_a += 1; valid_b += 1
+```
+
 
 ---
 
