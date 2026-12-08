@@ -132,5 +132,11 @@
     "C3": true,
     "C4": true,
     "A_direction_established": true
-  }
+  },
+  "seeds": {
+    "P1": 20261211,
+    "P2": 20261212
+  },
+  "seed_note": "按 v1.5.1 §5.7：P1=PCG64(20261211)，P2=PCG64(20261212)；同期 A/B 共用 CRN block 起点序列",
+  "state_distribution_note": "状态分布 1374/1107/1034 为最终冻结口径（严格小于百分位）；R1 早期探索值 1374/1112/1030 为旧口径（pandas 滚动实现），不得作为验收基准"
 }
