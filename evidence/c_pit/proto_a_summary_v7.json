@@ -1,0 +1,50 @@
+{
+  "reparsed_records": 74,
+  "total": {
+    "years_expected": 320,
+    "no_announcement_true": 84,
+    "coverage_gap": 49,
+    "parse_fail": 43,
+    "parsed": 193,
+    "correct": 154,
+    "accuracy": 0.7979274611398963
+  },
+  "by_category": {
+    "delisted": {
+      "years_expected": 80,
+      "no_announcement_true": 33,
+      "coverage_gap": 11,
+      "parse_fail": 3,
+      "parsed": 44,
+      "correct": 32,
+      "accuracy": 0.7272727272727273
+    },
+    "high_send": {
+      "years_expected": 80,
+      "no_announcement_true": 18,
+      "coverage_gap": 15,
+      "parse_fail": 10,
+      "parsed": 52,
+      "correct": 42,
+      "accuracy": 0.8076923076923077
+    },
+    "ST": {
+      "years_expected": 80,
+      "no_announcement_true": 22,
+      "coverage_gap": 18,
+      "parse_fail": 23,
+      "parsed": 35,
+      "correct": 28,
+      "accuracy": 0.8
+    },
+    "normal": {
+      "years_expected": 80,
+      "no_announcement_true": 11,
+      "coverage_gap": 5,
+      "parse_fail": 7,
+      "parsed": 62,
+      "correct": 52,
+      "accuracy": 0.8387096774193549
+    }
+  }
+}
