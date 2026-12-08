@@ -3,32 +3,45 @@
     "cohorts_total": 175,
     "cohorts_state_valid": 175,
     "cohorts_m3_ge100": 175,
-    "beta_attrition_mean": 86.77142857142857,
-    "n_final_m3_min": 1133,
-    "n_final_m3_median": 2363.0
+    "n_base_mean": 2368.9542857142856,
+    "beta_attrition_mean": 47.668571428571425,
+    "beta_attrition_pct_of_base": 2.0122199789177624,
+    "final_attrition_mean": 124.91428571428571,
+    "n_final_m3_min": 1104,
+    "n_final_m3_median": 2359.0
   },
   "prototype": {
     "stage1_M0": 10,
     "stage1_M1": 10,
-    "stage1_M2": 0,
+    "stage1_M2": 10,
     "stage1_M3": 10,
+    "stage1_rank_ok": 40,
     "stage2": 1,
     "n_cohorts_tested": 10,
-    "errors": [],
     "stage2_window": [
       "2012-02-21",
       "2014-07-14"
-    ]
+    ],
+    "errors": []
   },
   "consistency_checklist": {
-    "state_labels_reused_from_a_prime": true,
-    "cohort_calendar_anchor_2012_02_21_every20": true,
-    "common_sample_rule_m3_strictest": true,
-    "beta_pit_window_250d_min150": true,
-    "zscore_winsorize_1pct": true,
-    "industry_fe_min20_other": true,
-    "seeds_p1_20261213_p2_20261214": true,
-    "bootstrap_not_run": true,
-    "no_coefficients_recorded": true
-  }
+    "state_labels_match_a_prime_frozen": true,
+    "cohort_count_175": true,
+    "calendar_anchor_2012_02_21": true,
+    "cohort_spacing_20_trading_days": true,
+    "beta_pit_manual_600519": true,
+    "beta_pit_manual_missing_sample": true,
+    "beta_missing_sample_detail": {
+      "sym": "600794",
+      "manual": 1.072752021938747,
+      "rolling": 1.0727519880431897,
+      "n_missing_in_window": 99
+    },
+    "market_proxy_days_below_800": 1,
+    "seeds_in_protocol_text": true,
+    "common_sample_rule_applied": true,
+    "zscore_winsorize_industry_fe": "code-review（结构性，见 r2a_prep.py 原型段）",
+    "no_coefficients_in_output_schema": true
+  },
+  "note": "正式实验（bootstrap+G1-G4）未授权未运行；本脚本不记录任何系数值"
 }

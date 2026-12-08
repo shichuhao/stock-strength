@@ -45,27 +45,62 @@ def main() -> int:
                           index_col=0, parse_dates=True)["state"]
     print(f"状态序列复用 A-prime 冻结版：{state_a.notna().sum()} 天有效", flush=True)
 
-    # ---- 滚动 Beta（PIT：窗口截至 t）----
-    mvar = mkt.rolling(250, min_periods=150).var(ddof=1)
+    # ---- 滚动 Beta（PIT；协方差与方差使用同一组配对观测）----
     betas = {}
     for sym in SYMS:
         if sym not in adj_w.columns:
             continue
         rs = (adj_w[sym] / adj_w[sym].shift(1) - 1)
-        cov = rs.rolling(250, min_periods=150).cov(mkt)
-        betas[sym] = cov / mvar
+        mask = rs.notna() & mkt.notna()
+        x = mkt.where(mask)
+        y = rs.where(mask)
+        m_x = x.rolling(250, min_periods=150).mean()
+        m_y = y.rolling(250, min_periods=150).mean()
+        m_xx = (x * x).rolling(250, min_periods=150).mean()
+        m_xy = (x * y).rolling(250, min_periods=150).mean()
+        var_x = m_xx - m_x * m_x
+        cov_xy = m_xy - m_x * m_y
+        betas[sym] = cov_xy / var_x
     beta_w = pd.DataFrame(betas)
     print(f"Beta 矩阵 {beta_w.shape}", flush=True)
 
-    # beta PIT 抽样验证：手工重算 600519 在某信号日的斜率，与滚动值比对
+    def beta_manual_at(sym: str, t: pd.Timestamp) -> float:
+        rs = (adj_w[sym] / adj_w[sym].shift(1) - 1)
+        win = rs.loc[:t].tail(250)
+        pair = pd.concat([win, mkt.loc[win.index]], axis=1).dropna()
+        return float(np.cov(pair.iloc[:, 0], pair.iloc[:, 1], ddof=1)[0, 1]
+                     / pair.iloc[:, 1].var(ddof=1))
+
+    # 手工复算 1：无缺失样本
     t_chk = pd.Timestamp("2019-01-14")
-    rs_chk = (adj_w["600519"] / adj_w["600519"].shift(1) - 1)
-    win = rs_chk.loc[:t_chk].tail(250)
-    pair = pd.concat([win, mkt.loc[win.index]], axis=1).dropna()
-    beta_manual = float(np.cov(pair.iloc[:, 0], pair.iloc[:, 1], ddof=1)[0, 1]
-                        / pair.iloc[:, 1].var(ddof=1))
-    beta_roll = float(beta_w.loc[t_chk, "600519"])
-    beta_pit_match = bool(abs(beta_manual - beta_roll) / max(abs(beta_roll), 1e-12) < 1e-6)
+    b1_manual = beta_manual_at("600519", t_chk)
+    b1_roll = float(beta_w.loc[t_chk, "600519"])
+    chk1 = bool(abs(b1_manual - b1_roll) / max(abs(b1_roll), 1e-12) < 1e-6)
+
+    # 手工复算 2：窗口内有个股缺失日的样本（检验配对样本口径）
+    rs600519 = (adj_w["600519"] / adj_w["600519"].shift(1) - 1)
+    miss_rank = []
+    for sym in SYMS:
+        if sym not in adj_w.columns:
+            continue
+        rs = (adj_w[sym] / adj_w[sym].shift(1) - 1)
+        w = rs.loc[:t_chk].tail(250)
+        miss_rank.append((int(w.isna().sum()), sym))
+    miss_rank.sort(reverse=True)
+    sym2 = None
+    for n, s in miss_rank:
+        if 0 < n < 100 and np.isfinite(beta_w.loc[t_chk, s]):
+            sym2 = s
+            break
+    chk2 = None
+    b2 = {}
+    if sym2 is not None:
+        b2_manual = beta_manual_at(sym2, t_chk)
+        b2_roll = float(beta_w.loc[t_chk, sym2])
+        chk2 = bool(abs(b2_manual - b2_roll) / max(abs(b2_roll), 1e-12) < 1e-6)
+        b2 = {"sym": sym2, "manual": float(b2_manual), "rolling": float(b2_roll),
+              "n_missing_in_window": int((adj_w[sym2] / adj_w[sym2].shift(1) - 1)
+                                         .loc[:t_chk].tail(250).isna().sum())}
 
     # ---- 逐 cohort 覆盖（口径分离）----
     bydate = {d: g.set_index("symbol") for d, g in panel.groupby("date")}
@@ -124,8 +159,10 @@ def main() -> int:
                 ind2 = np.array([x if x in keep else "OTHER" for x in ind_])
                 D = pd.get_dummies(ind2, drop_first=True).to_numpy(float)
                 specs = {
-                    "M0": X[:, :1], "M1": X[:, :3], "M2": X[:, :4],
-                    "M3": np.column_stack([X, D])}
+                    "M0": np.column_stack([np.ones(len(cc)), X[:, :1]]),
+                    "M1": np.column_stack([np.ones(len(cc)), X[:, :3]]),
+                    "M2": np.column_stack([np.ones(len(cc)), X[:, :4]]),
+                    "M3": np.column_stack([np.ones(len(cc)), X, D])}
                 for name, Z in specs.items():
                     c, *_ = np.linalg.lstsq(Z, y, rcond=None)
                     rank_ok = bool(np.linalg.matrix_rank(Z) == Z.shape[1]
@@ -174,7 +211,9 @@ def main() -> int:
         "cohort_spacing_20_trading_days": bool(
             all(idx_all[signals[k]] - idx_all[signals[k - 1]] == 20
                 for k in range(1, len(signals)))),
-        "beta_pit_manual_recheck_match": beta_pit_match,
+        "beta_pit_manual_600519": chk1,
+        "beta_pit_manual_missing_sample": chk2,
+        "beta_missing_sample_detail": b2,
         "market_proxy_days_below_800": int((n_mkt < 800).sum()),
         "seeds_in_protocol_text": bool(str(SEED_P1) in proto_txt and str(SEED_P2) in proto_txt
                                        and "PCG64" in proto_txt),
@@ -182,9 +221,6 @@ def main() -> int:
             (covdf.n_final_m3 <= covdf.n_with_beta).all()
             and (covdf.n_final_m3 <= covdf.n_after_industry).all()),
         "zscore_winsorize_industry_fe": "code-review（结构性，见 r2a_prep.py 原型段）",
-        "no_coefficients_recorded": bool(all(not isinstance(v, float)
-                                             for v in proto.values()
-                                             if not isinstance(v, (list, dict)))),
     }
 
     summary = {
@@ -204,8 +240,23 @@ def main() -> int:
         "consistency_checklist": checklist,
         "note": "正式实验（bootstrap+G1-G4）未授权未运行；本脚本不记录任何系数值",
     }
+    # 输出 schema 检查：原型结果只允许计数/标志字段，禁止任何系数类浮点
+    allowed = {"stage1_M0", "stage1_M1", "stage1_M2", "stage1_M3",
+               "stage1_rank_ok", "stage2", "n_cohorts_tested",
+               "stage2_window", "errors"}
+    checklist["no_coefficients_in_output_schema"] = bool(
+        set(proto) <= allowed
+        and not any(isinstance(v, float) for v in proto.values()
+                    if not isinstance(v, (list, dict))))
+    summary["consistency_checklist"] = checklist
+
     (OUT / "prep_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                            encoding="utf-8")
+    # 证据同步：output 与 evidence 必须同一内容（避免跨 commit 错位）
+    ev = ROOT / "evidence" / "r2a_prep"
+    ev.mkdir(parents=True, exist_ok=True)
+    for f in ("prep_summary.json", "common_sample_coverage.csv"):
+        (ev / f).write_bytes((OUT / f).read_bytes())
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 

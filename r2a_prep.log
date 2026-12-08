@@ -32,12 +32,19 @@ Beta 矩阵 (4030, 2606)
     "cohort_count_175": true,
     "calendar_anchor_2012_02_21": true,
     "cohort_spacing_20_trading_days": true,
-    "beta_pit_manual_recheck_match": true,
+    "beta_pit_manual_600519": true,
+    "beta_pit_manual_missing_sample": true,
+    "beta_missing_sample_detail": {
+      "sym": "600794",
+      "manual": 1.072752021938747,
+      "rolling": 1.0727519880431897,
+      "n_missing_in_window": 99
+    },
     "market_proxy_days_below_800": 1,
     "seeds_in_protocol_text": true,
     "common_sample_rule_applied": true,
     "zscore_winsorize_industry_fe": "code-review（结构性，见 r2a_prep.py 原型段）",
-    "no_coefficients_recorded": true
+    "no_coefficients_in_output_schema": true
   },
   "note": "正式实验（bootstrap+G1-G4）未授权未运行；本脚本不记录任何系数值"
 }
