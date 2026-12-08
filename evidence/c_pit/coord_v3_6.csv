@@ -1,0 +1,7 @@
+﻿stock,year,kind,stage,ok,why,n_blocks,n_numeric_rows,page
+002663,2012,E1,S4_semantic,False,no_safe_assignment,3,8,1
+002288,2011,E1,S4_semantic,False,no_safe_assignment,2,4,1
+600823,2021,E2,S4_semantic,False,no_safe_assignment,3,4,3
+601699,2022,E2,S4_semantic,False,no_safe_assignment,2,4,3
+603369,2019,E4,S4_semantic,False,no_safe_assignment,1,1,3
+601699,2020,E4,S4_semantic,False,no_safe_assignment,2,3,3
