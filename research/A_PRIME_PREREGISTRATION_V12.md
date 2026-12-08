@@ -1,3 +1,7 @@
+# A-prime 预注册 v1.2（**已作废，见 A_PRIME_PREREGISTRATION_FINAL.md**）
+
+> ⚠️ 本版被 v1.3 FINAL 取代，仅留档，不得执行。
+
 # A-prime 预注册 v1.2（终版协议，待 Shi 冻结）
 
 **日期**：2026-12-08
