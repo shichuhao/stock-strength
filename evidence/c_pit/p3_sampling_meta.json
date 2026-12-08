@@ -1,0 +1,24 @@
+{
+  "seed": 20261219,
+  "n": 15,
+  "population": 113,
+  "pop_by_cat": {
+    "normal": 34,
+    "delisted": 27,
+    "high_send": 27,
+    "ST": 25
+  },
+  "alloc": {
+    "normal": 4,
+    "delisted": 4,
+    "high_send": 4,
+    "ST": 3
+  },
+  "sample_by_cat": {
+    "normal": 4,
+    "delisted": 4,
+    "high_send": 4,
+    "ST": 3
+  },
+  "excluded": "P1+P2 已用样本"
+}

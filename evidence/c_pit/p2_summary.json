@@ -1,31 +1,14 @@
 {
   "sample": 15,
   "judged": 13,
-  "correct": 12,
-  "wrong": 1,
+  "correct": 13,
+  "wrong": 0,
   "unresolved": 2,
-  "accuracy_judged": 0.9231,
+  "accuracy_judged": 1.0,
   "wilson_ci": [
-    0.6669,
-    0.9863
+    0.7719,
+    1
   ],
-  "accuracy_of_all15": 0.8,
-  "by_category": {
-    "ST": {
-      "正确": 2,
-      "无法判断": 1
-    },
-    "delisted": {
-      "正确": 2,
-      "无法判断": 1
-    },
-    "high_send": {
-      "正确": 4
-    },
-    "normal": {
-      "正确": 4,
-      "错误": 1
-    }
-  },
-  "note": "独立验证集（种子20261218，已排除P1样本）；无法判断不计为正确"
+  "accuracy_all15": 0.8667,
+  "note": "已更正 000695 2019 误判（原文为正数）"
 }

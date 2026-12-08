@@ -1,0 +1,16 @@
+{
+  "sample": 15,
+  "judged": 15,
+  "correct": 15,
+  "wrong": 0,
+  "unresolved": 0,
+  "accuracy": 1.0,
+  "wilson_ci": [
+    0.7961,
+    1
+  ],
+  "combined_p2_p3": {
+    "correct": 28,
+    "judged": 28
+  }
+}

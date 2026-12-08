@@ -1,0 +1,13 @@
+D:\hh\WorkBuddy\2026-11-24-22-00-14\stock_strength\c_pit_v12_sign.py:5: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+  2) 叙述式：负号可能与数字被空格/换行隔开，正则允许 "[-]?\s*" 且捕获符号
+ stock  year      expected           got   ok
+002288  2013  4.607959e+07  4.607959e+07 True
+002288  2014  6.800913e+06  6.800913e+06 True
+000632  2011  1.137930e+07  1.137930e+07 True
+600579  2023 -2.768000e+09 -2.768000e+09 True
+000752  2020  1.405300e+07  1.405300e+07 True
+000752  2021 -1.437299e+07 -1.437299e+07 True
+符号被修正: 1
+ stock  year       value    v12_value v12_reason
+002663  2022 247948000.0 -247948000.0  narrative
+v12 原因分布: {'year_ordinal': 88, 'kept_full': 75, 'narrative': 30}
