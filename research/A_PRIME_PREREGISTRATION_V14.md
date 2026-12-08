@@ -1,3 +1,7 @@
+# A-prime v1.4（**已作废，见 A_PRIME_PREREGISTRATION_V15.md**）
+
+> ⚠️ 本版未区分零假设 Bootstrap 与原始收益 Bootstrap 的用途，且未固定每次重复的 block 数。被 v1.5 取代，仅留档，不得执行。
+
 # A-prime 终版预注册协议（v1.4 FINAL）
 
 **日期**：2026-12-08
