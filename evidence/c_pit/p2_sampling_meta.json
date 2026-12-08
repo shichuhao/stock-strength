@@ -1,0 +1,23 @@
+{
+  "seed": 20261218,
+  "n": 15,
+  "population": 128,
+  "population_by_category": {
+    "normal": 39,
+    "high_send": 31,
+    "delisted": 30,
+    "ST": 28
+  },
+  "alloc": {
+    "normal": 5,
+    "high_send": 4,
+    "delisted": 3,
+    "ST": 3
+  },
+  "sample_by_category": {
+    "normal": 5,
+    "high_send": 4,
+    "delisted": 3,
+    "ST": 3
+  }
+}

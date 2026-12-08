@@ -1,0 +1,16 @@
+﻿stock,year,category,value,source_page,selected_header,selected_row,source,status
+000695,2019,normal,13329548.16,2.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+600579,2019,normal,-158420225.4,16.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+600579,2023,normal,-2768000000.0,10.0,narrative,归属于上市公司股东的净利润,summary,narrative
+600338,2010,normal,-9273674.3,2.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+600338,2025,normal,512000000.0,12.0,narrative,归属于上市公司股东的净利润,summary,narrative
+300388,2016,high_send,129818271.59,3.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+002663,2021,high_send,-635454550.33,8.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+601699,2012,high_send,2566515102.76,1.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+601699,2023,high_send,7921598466.91,3.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+600385,2020,delisted,-9124519.53,5.0,year_ordinal_0,归属于上市公司股东的净利润,full_ann,recovered_full
+600385,2021,delisted,-1278033.24,4.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+002288,2017,delisted,2608430.58,3.0,narrative,归属于上市公司股东的净利润,summary,narrative
+000752,2020,ST,14052996.41,3.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+000632,2015,ST,12162099.0,2.0,year_ordinal_0,归属于上市公司股东的净利润,summary,year_ordinal
+600678,2018,ST,5697500.0,5.0,narrative,归母净利润,full_ann,recovered_narrative
