@@ -1,0 +1,33 @@
+{
+  "total_rows": 193,
+  "unique_keys": true,
+  "with_value": 142,
+  "audit55_mapped": 55,
+  "audit55_all_traceable": true,
+  "600750_uses_original": true,
+  "600753_uses_original": true,
+  "000632_unresolved_not_verified": true,
+  "no_zero_filled": true,
+  "restatement_not_eligible": true,
+  "delisted_single_source_conditional": 14,
+  "eligibility_counts": {
+    "conditional": 104,
+    "excluded": 52,
+    "eligible": 37
+  },
+  "value_evidence_counts": {
+    "none": 138,
+    "cross_checked": 35,
+    "verified_original": 19,
+    "unresolved": 1
+  },
+  "f10_relation_counts": {
+    "not_checked": 87,
+    "not_applicable": 51,
+    "match": 35,
+    "unavailable": 14,
+    "conflict": 3,
+    "restatement_suspected": 3
+  },
+  "pit_eligible_count": 0
+}
