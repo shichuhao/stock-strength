@@ -1,0 +1,5 @@
+﻿category,parsed,correct,accuracy,confirmed_err,unresolved
+delisted,44,37,0.8409,4,3
+high_send,52,47,0.9038,0,5
+ST,35,30,0.8571,3,2
+normal,62,56,0.9032,3,3

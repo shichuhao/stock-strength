@@ -1,0 +1,27 @@
+待互校: 39
+  10/39
+  20/39
+  30/39
+{
+  "n": 39,
+  "verdict_counts": {
+    "cannot_compare": 20,
+    "consistent_parse_restated_ref": 14,
+    "docs_differ": 5
+  },
+  "docs_agree_rate": 0.358974358974359,
+  "with_revision_ann": 23
+}
+symbol  year  parsed_abstract   full_value    current_db docs_agree                       verdict
+002288  2010            38.39          NaN  2.098899e+07       None                cannot_compare
+002288  2011       2513514.20          NaN  3.307461e+07       None                cannot_compare
+002288  2013      33074614.77  36769942.84  3.676994e+07      False                   docs_differ
+002288  2014      43314370.57   4869336.65  4.869337e+06      False                   docs_differ
+002288  2015      15346815.17  15346815.17  2.598414e+07       None                cannot_compare
+002288  2016       7477767.23 -77506986.98 -7.750699e+07       None                cannot_compare
+002288  2017      11140843.34  11140843.34  4.685436e+07       None                cannot_compare
+002288  2018      15389453.62  15389453.62  3.451470e+07       True consistent_parse_restated_ref
+002288  2022        -33571.72          NaN -3.357172e+08       None                cannot_compare
+600385  2011           -17.38 -18005274.77 -1.986100e+07       True consistent_parse_restated_ref
+600385  2010          -587.51 -15339663.94 -1.648958e+07       True consistent_parse_restated_ref
+600385  2018       2332995.37 -10159795.93 -6.322237e+05       None                cannot_compare

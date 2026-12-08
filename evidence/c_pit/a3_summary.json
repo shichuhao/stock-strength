@@ -1,0 +1,13 @@
+{
+  "parsed_total": 193,
+  "correct_after_reclass": 170,
+  "accuracy_corrected": 0.8808,
+  "wilson_ci": [
+    0.8275,
+    0.9193
+  ],
+  "upper_bound_if_unresolved_all_correct": 0.9482,
+  "confirmed_errors": 10,
+  "unresolved": 13,
+  "note": "correct_after_reclass 把 A1 双文档一致（当前库为重述值）的记录改判为正确；上限 = 未决记录全部正确的假设值，仍低于 95%"
+}
