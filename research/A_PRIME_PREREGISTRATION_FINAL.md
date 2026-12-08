@@ -1,3 +1,7 @@
+# A-prime v1.3（**已作废，见 A_PRIME_PREREGISTRATION_V14.md**）
+
+> ⚠️ 本版 cohort 日历末端与 bootstrap 缺失状态处理未定义，被 v1.4 取代。仅留档，不得执行。
+
 # A-prime 终版预注册协议（v1.3 FINAL）
 
 **日期**：2026-12-08
