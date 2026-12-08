@@ -1,0 +1,7 @@
+﻿stock,year,kind,stage,ok,why,label,page
+002663,2012,E1,S3_label,False,bad_keyword,营业收入归属于上市公司股东的净利润,1
+002288,2011,E1,S3_label,False,label_not_found,,1
+600823,2021,E2,S4_value,False,all_excluded,,3
+601699,2022,E2,S4_value,False,all_excluded,,3
+603369,2019,E4,S3_label,False,label_not_found,,3
+601699,2020,E4,S4_value,False,all_excluded,,3
