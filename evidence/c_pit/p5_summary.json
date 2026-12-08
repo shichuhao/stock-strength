@@ -1,31 +1,21 @@
 {
   "sample": 30,
-  "correct": 25,
-  "doubt": 1,
-  "unresolved": 4,
-  "accuracy_judged": 0.9615,
+  "correct": 27,
+  "doubt": 0,
+  "unresolved": 3,
+  "accuracy_judged": 1.0,
   "wilson_ci": [
-    0.8111,
-    0.9932
+    0.8754,
+    1
   ],
-  "accuracy_all30": 0.8333,
-  "by_category": {
-    "ST": {
-      "正确": 6,
-      "无法判断": 1
-    },
-    "delisted": {
-      "正确": 8
-    },
-    "high_send": {
-      "正确": 6,
-      "存疑": 1,
-      "无法判断": 1
-    },
-    "normal": {
-      "正确": 5,
-      "无法判断": 2
-    }
-  },
-  "note": "存疑计入分母（不算正确）；无法判断单列，未从分母中删除"
+  "accuracy_all30": 0.9,
+  "unresolved_list": [
+    "000752 2025",
+    "600338 2012",
+    "600750 2015"
+  ],
+  "cumulative": {
+    "correct": 55,
+    "judged": 55
+  }
 }
