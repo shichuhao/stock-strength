@@ -1,18 +1,11 @@
 {
-  "parsed": 193,
+  "ledger_rows": 10,
+  "fixed_confirmed": 6,
+  "pending_ocr": 4,
+  "parsed_total": 193,
   "a3_correct": 170,
-  "confirmed_fixes": 4,
-  "correct_now": 174,
-  "accuracy_confirmed": 0.9016,
-  "pending_visual": [
-    "000752 2020",
-    "000752 2021"
-  ],
-  "pending_ocr": [
-    "002288 2016",
-    "600385 2018",
-    "002200 2017",
-    "002200 2024"
-  ],
-  "note": "只计已目视确认或原文证据确凿的修复；000752 两条未计"
+  "confirmed_fixes": 6,
+  "correct_now": 176,
+  "accuracy_confirmed": 0.9119,
+  "note": "已修=目视或原文证据；待OCR 4 条未计入"
 }
