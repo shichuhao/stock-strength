@@ -1,0 +1,16 @@
+{
+  "sampled": 30,
+  "rendered": 18,
+  "not_rendered": 12,
+  "verifiable": 17,
+  "correct": 12,
+  "wrong_new": 4,
+  "wrong_already_fixed": 1,
+  "audit_accuracy": 0.7059,
+  "audit_accuracy_excl_fixed": 0.75,
+  "unresolved": 1,
+  "error_patterns": {
+    "wrong_column": 4,
+    "unit": 1
+  }
+}
