@@ -1,0 +1,32 @@
+{
+  "total": 193,
+  "status_counts": {
+    "year_ordinal": 88,
+    "unresolved_missing": 46,
+    "narrative": 30,
+    "recovered_narrative": 18,
+    "recovered_full": 6,
+    "unresolved_scan": 5
+  },
+  "usable": 142,
+  "usable_ratio": 0.7358,
+  "by_category": {
+    "delisted": {
+      "total": 44,
+      "usable": 33
+    },
+    "high_send": {
+      "total": 52,
+      "usable": 34
+    },
+    "ST": {
+      "total": 35,
+      "usable": 31
+    },
+    "normal": {
+      "total": 62,
+      "usable": 44
+    }
+  },
+  "note": "recovered_full/narrative=正文恢复；unresolved_scan=扫描件需OCR；unresolved_missing=文本有但未可靠命中"
+}
