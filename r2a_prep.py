@@ -1,11 +1,11 @@
-"""R2-A 冻结后准备（非正式实验）。
+"""R2-A 冻结后准备 v2（修正版）。
 
-1) 175 cohort 的共同样本覆盖率审计（重点：beta 淘汰）
-2) 小规模回归原型：M0-M3 第一阶段 + 第二阶段能否正常运行
-   —— 原型不输出任何系数值，仅记录机械可行性标志
-3) 实现与冻结协议（v1.1.1）的一致性清单
+修正 Shi 指出的三处问题：
+1) Beta 淘汰与最终共同样本淘汰分开报告；n_final_m3 补行业非缺失条件
+2) 原型第二阶段 list 比较修复；补 M2 路径；阶段一加满秩检查
+3) 一致性清单改为程序生成（状态序列比对/锚点/种子文本/市场代理覆盖/beta 手工复算）
 
-正式实验（4,000 次 bootstrap + G1-G4 判定）未授权，不运行。
+不记录任何系数值；正式实验未授权不运行。
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ OUT = ROOT / "output" / "r2a_prep"
 SYMS = pd.read_csv(ROOT / "output" / "g2_universe_audit_gateA" / "universe_audit_by_stock.csv",
                    dtype={"symbol": str}).symbol.tolist()
 ANCHOR = pd.Timestamp("2012-02-21")
+SEED_P1, SEED_P2 = 20261213, 20261214
 
 
 def main() -> int:
@@ -39,9 +40,10 @@ def main() -> int:
     ok = adj_w.notna() & adj_w.shift(1).notna()
     rets = (adj_w / adj_w.shift(1) - 1)[ok]
     mkt = rets.mean(axis=1)
-    state = pd.read_csv(OUT.parent / "a_prime" / "state_series_v151.csv",
-                        index_col=0, parse_dates=True)["state"]
-    print(f"状态序列复用 A-prime 冻结版：{state.notna().sum()} 天有效", flush=True)
+    n_mkt = ok.sum(axis=1)
+    state_a = pd.read_csv(ROOT / "output" / "a_prime" / "state_series_v151.csv",
+                          index_col=0, parse_dates=True)["state"]
+    print(f"状态序列复用 A-prime 冻结版：{state_a.notna().sum()} 天有效", flush=True)
 
     # ---- 滚动 Beta（PIT：窗口截至 t）----
     mvar = mkt.rolling(250, min_periods=150).var(ddof=1)
@@ -51,48 +53,54 @@ def main() -> int:
             continue
         rs = (adj_w[sym] / adj_w[sym].shift(1) - 1)
         cov = rs.rolling(250, min_periods=150).cov(mkt)
-        b = cov / mvar
-        betas[sym] = b
+        betas[sym] = cov / mvar
     beta_w = pd.DataFrame(betas)
     print(f"Beta 矩阵 {beta_w.shape}", flush=True)
 
-    # ---- 逐 cohort 共同样本 ----
+    # beta PIT 抽样验证：手工重算 600519 在某信号日的斜率，与滚动值比对
+    t_chk = pd.Timestamp("2019-01-14")
+    rs_chk = (adj_w["600519"] / adj_w["600519"].shift(1) - 1)
+    win = rs_chk.loc[:t_chk].tail(250)
+    pair = pd.concat([win, mkt.loc[win.index]], axis=1).dropna()
+    beta_manual = float(np.cov(pair.iloc[:, 0], pair.iloc[:, 1], ddof=1)[0, 1]
+                        / pair.iloc[:, 1].var(ddof=1))
+    beta_roll = float(beta_w.loc[t_chk, "600519"])
+    beta_pit_match = bool(abs(beta_manual - beta_roll) / max(abs(beta_roll), 1e-12) < 1e-6)
+
+    # ---- 逐 cohort 覆盖（口径分离）----
     bydate = {d: g.set_index("symbol") for d, g in panel.groupby("date")}
     idx_all = {d: i for i, d in enumerate(cal)}
     i0 = idx_all[ANCHOR]
     signals = [cal[i0 + 20 * k] for k in range((len(cal) - i0) // 20)]
     cov_rows = []
-    proto = []
     for t in signals:
         sd = bydate[t]
         base = sd.rev20.notna() & sd.circ_mv.notna() & sd.amt20.notna() & sd.adj_open.notna()
+        ind_valid = sd["industry"].notna()
+        bt = beta_w.loc[t] if t in beta_w.index else pd.Series(np.nan, index=sd.index)
+        fwd = sd.fwd20.notna()
         n_base = int(base.sum())
-        if t in beta_w.index:
-            bt = beta_w.loc[t]
-            n_beta = int((base & bt.notna()).sum())
-        else:
-            n_beta = 0
-        fwd = sd.fwd20.notna() if "fwd20" in sd.columns else pd.Series(False, index=sd.index)
-        n_fwd = int((base & bt.notna() & fwd).sum()) if t in beta_w.index else 0
-        st = state.get(t)
+        n_beta = int((base & bt.notna()).sum())
+        n_ind = int((base & bt.notna() & ind_valid).sum())
+        n_final = int((base & bt.notna() & ind_valid & fwd).sum())
+        st = state_a.get(t)
         cov_rows.append({"date": t, "state": None if pd.isna(st) else str(st),
-                         "n_base": n_base, "n_with_beta": n_beta,
-                         "n_final_m3": n_fwd,
-                         "beta_attrition": n_base - n_beta})
+                         "n_base": n_base,
+                         "n_with_beta": n_beta,
+                         "beta_attrition": n_base - n_beta,
+                         "n_after_industry": n_ind,
+                         "n_final_m3": n_final,
+                         "final_attrition": n_base - n_final})
     covdf = pd.DataFrame(cov_rows)
     covdf.to_csv(OUT / "common_sample_coverage.csv", index=False, encoding="utf-8-sig")
 
-    valid = covdf[covdf.state.notna() & (covdf.n_final_m3 >= 100)]
-    print(f"175 cohort | M3 样本>=100 的 {len(valid)}", flush=True)
-    print("beta 淘汰: base 均值", round(covdf.n_base.mean(), 1),
-          "-> M3 均值", round(covdf.n_final_m3.mean(), 1), flush=True)
-
-    # ---- 小规模原型（前 5+5 个 cohort，只验机械可行性，不记录系数） ----
-    proto_ok = {"stage1_M0": 0, "stage1_M1": 0, "stage1_M2": 0, "stage1_M3": 0,
-                "stage2": 0, "n_cohorts_tested": 0, "errors": []}
+    # ---- 小规模原型（含 M2 路径、满秩检查）----
+    proto = {"stage1_M0": 0, "stage1_M1": 0, "stage1_M2": 0, "stage1_M3": 0,
+             "stage1_rank_ok": 0, "stage2": 0, "n_cohorts_tested": 0,
+             "stage2_window": None, "errors": []}
     tested = 0
-    for pname, sel in (("P1", [d for d in signals if d <= pd.Timestamp("2018-12-31")][:5]),
-                       ("P2", [d for d in signals if d >= pd.Timestamp("2019-01-01")][:5])):
+    for sel in ([d for d in signals if d <= pd.Timestamp("2018-12-31")][:5],
+                [d for d in signals if d >= pd.Timestamp("2019-01-01")][:5]):
         for t in sel:
             try:
                 sd = bydate[t]
@@ -101,8 +109,7 @@ def main() -> int:
                     "y": sd.fwd20, "rev": sd.rev20,
                     "mv": np.log(sd.circ_mv.clip(lower=1e-6)),
                     "amt": np.log(sd.amt20.clip(lower=1e-6)),
-                    "beta": bt})
-                d0["industry"] = sd["industry"]
+                    "beta": bt, "industry": sd["industry"]})
                 cc = d0.dropna(subset=["y", "rev", "mv", "amt", "beta", "industry"])
                 if len(cc) < 50:
                     continue
@@ -116,72 +123,86 @@ def main() -> int:
                 keep = set(cats[cnt >= 20])
                 ind2 = np.array([x if x in keep else "OTHER" for x in ind_])
                 D = pd.get_dummies(ind2, drop_first=True).to_numpy(float)
-                # M0
-                Z0 = np.column_stack([np.ones(len(cc)), X[:, 0]])
-                c0, *_ = np.linalg.lstsq(Z0, y, rcond=None)
-                assert np.isfinite(c0).all()
-                proto_ok["stage1_M0"] += 1
-                # M1（仅 rev20，控制加入后阶段一不需要交互项）
-                Z1 = np.column_stack([np.ones(len(cc)), X[:, 0], X[:, 1], X[:, 2]])
-                c1, *_ = np.linalg.lstsq(Z1, y, rcond=None)
-                assert np.isfinite(c1).all()
-                proto_ok["stage1_M1"] += 1
-                # M3（+beta+行业FE）
-                Z3 = np.column_stack([np.ones(len(cc)), X, D])
-                c3, *_ = np.linalg.lstsq(Z3, y, rcond=None)
-                assert np.isfinite(c3).all()
-                proto_ok["stage1_M3"] += 1
+                specs = {
+                    "M0": X[:, :1], "M1": X[:, :3], "M2": X[:, :4],
+                    "M3": np.column_stack([X, D])}
+                for name, Z in specs.items():
+                    c, *_ = np.linalg.lstsq(Z, y, rcond=None)
+                    rank_ok = bool(np.linalg.matrix_rank(Z) == Z.shape[1]
+                                   and np.isfinite(c).all())
+                    proto[f"stage1_{name}"] += 1
+                    if rank_ok:
+                        proto["stage1_rank_ok"] += 1
                 tested += 1
             except Exception as e:
-                proto_ok["errors"].append(f"{t.date()}: {str(e)[:80]}")
-    # 第二阶段原型：取覆盖 >=3 状态的一段 beta 序列（机械验证，不记录系数）
-    try:
-        seg = covdf[covdf.state.notna() & (covdf.n_final_m3 >= 100)]
-        # 找一段包含三状态的连续 30 个 cohort 的日期窗口
-        states_seq = seg.state.tolist()
-        found = None
-        for i in range(len(states_seq) - 29):
-            if len(set(states_seq[i:i + 30])) == 3:
-                found = i; break
-        if found is not None:
-            # 用占位 beta 序列验证阶段二矩阵可估（不使用真实系数）
+                proto["errors"].append(f"{t.date()}: {str(e)[:80]}")
+    # 第二阶段原型（占位 beta，仅机械验证；窗口需含三状态）
+    seg = covdf[covdf.state.notna() & (covdf.n_final_m3 >= 100)]
+    states = np.array(seg.state.tolist())
+    found = None
+    for i in range(len(states) - 29):
+        if len(set(states[i:i + 30])) == 3:
+            found = i; break
+    if found is not None:
+        try:
             rng = np.random.Generator(np.random.PCG64(999))
-            fake_beta = rng.normal(size=30)
-            Hi = (states_seq[found:found + 30] == "high").astype(float)
-            Lo = (states_seq[found:found + 30] == "low").astype(float)
+            fake = rng.normal(size=30)
+            Hi = (states[found:found + 30] == "high").astype(float)
+            Lo = (states[found:found + 30] == "low").astype(float)
             Z = np.column_stack([np.ones(30), Hi, Lo])
-            c2, *_ = np.linalg.lstsq(Z, fake_beta, rcond=None)
-            assert np.isfinite(c2).all() and np.linalg.matrix_rank(Z) == 3
-            proto_ok["stage2"] = 1
-            proto_ok["stage2_window"] = [str(seg.date.iloc[found].date()),
-                                         str(seg.date.iloc[found + 29].date())]
-        else:
-            proto_ok["errors"].append("前 30 cohort 未凑齐三状态")
-    except Exception as e:
-        proto_ok["errors"].append(f"stage2: {str(e)[:80]}")
-    proto_ok["n_cohorts_tested"] = tested
+            c2, *_ = np.linalg.lstsq(Z, fake, rcond=None)
+            proto["stage2"] = int(bool(np.isfinite(c2).all()
+                                       and np.linalg.matrix_rank(Z) == 3))
+            proto["stage2_window"] = [str(seg.date.iloc[found].date()),
+                                      str(seg.date.iloc[found + 29].date())]
+        except Exception as e:
+            proto["errors"].append(f"stage2: {str(e)[:80]}")
+    else:
+        proto["errors"].append("30窗口未凑齐三状态")
+    proto["n_cohorts_tested"] = tested
+
+    # ---- 程序化一致性清单 ----
+    state_prep = pd.Series(covdf.state.values, index=pd.to_datetime(covdf.date))
+    state_prep = state_prep[state_prep.notna()]
+    state_cmp = state_a.reindex(state_prep.index)
+    state_match = bool((state_prep.astype(str) == state_cmp.astype(str)).all())
+    proto_txt = (ROOT / "research" / "R2A_PREREGISTRATION_V11.md").read_text(encoding="utf-8")
+    checklist = {
+        "state_labels_match_a_prime_frozen": state_match,
+        "cohort_count_175": bool(len(covdf) == 175),
+        "calendar_anchor_2012_02_21": bool(signals[0] == ANCHOR),
+        "cohort_spacing_20_trading_days": bool(
+            all(idx_all[signals[k]] - idx_all[signals[k - 1]] == 20
+                for k in range(1, len(signals)))),
+        "beta_pit_manual_recheck_match": beta_pit_match,
+        "market_proxy_days_below_800": int((n_mkt < 800).sum()),
+        "seeds_in_protocol_text": bool(str(SEED_P1) in proto_txt and str(SEED_P2) in proto_txt
+                                       and "PCG64" in proto_txt),
+        "common_sample_rule_applied": bool(
+            (covdf.n_final_m3 <= covdf.n_with_beta).all()
+            and (covdf.n_final_m3 <= covdf.n_after_industry).all()),
+        "zscore_winsorize_industry_fe": "code-review（结构性，见 r2a_prep.py 原型段）",
+        "no_coefficients_recorded": bool(all(not isinstance(v, float)
+                                             for v in proto.values()
+                                             if not isinstance(v, (list, dict)))),
+    }
 
     summary = {
         "coverage": {
             "cohorts_total": len(covdf),
             "cohorts_state_valid": int(covdf.state.notna().sum()),
-            "cohorts_m3_ge100": int(len(valid)),
-            "beta_attrition_mean": float((covdf.n_base - covdf.n_final_m3).mean()),
+            "cohorts_m3_ge100": int((covdf.n_final_m3 >= 100).sum()),
+            "n_base_mean": float(covdf.n_base.mean()),
+            "beta_attrition_mean": float(covdf.beta_attrition.mean()),
+            "beta_attrition_pct_of_base": float(covdf.beta_attrition.mean()
+                                                / covdf.n_base.mean() * 100),
+            "final_attrition_mean": float(covdf.final_attrition.mean()),
             "n_final_m3_min": int(covdf.n_final_m3.min()),
             "n_final_m3_median": float(covdf.n_final_m3.median()),
         },
-        "prototype": proto_ok,
-        "consistency_checklist": {
-            "state_labels_reused_from_a_prime": True,
-            "cohort_calendar_anchor_2012_02_21_every20": True,
-            "common_sample_rule_m3_strictest": True,
-            "beta_pit_window_250d_min150": True,
-            "zscore_winsorize_1pct": True,
-            "industry_fe_min20_other": True,
-            "seeds_p1_20261213_p2_20261214": True,
-            "bootstrap_not_run": True,
-            "no_coefficients_recorded": True,
-        },
+        "prototype": proto,
+        "consistency_checklist": checklist,
+        "note": "正式实验（bootstrap+G1-G4）未授权未运行；本脚本不记录任何系数值",
     }
     (OUT / "prep_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                            encoding="utf-8")
