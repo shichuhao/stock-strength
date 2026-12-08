@@ -1,0 +1,6 @@
+﻿category,years,no_ann,gap,parse_fail,parsed,correct,accuracy
+delisted,80,22,11,3,44,32,0.7273
+high_send,80,3,15,10,52,42,0.8077
+ST,80,4,18,23,35,28,0.8
+normal,80,6,5,7,62,52,0.8387
+ALL,320,35,49,43,193,154,0.7979
