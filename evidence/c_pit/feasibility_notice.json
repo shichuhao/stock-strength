@@ -1,0 +1,91 @@
+{
+  "600519": {
+    "label": "常规",
+    "n_ann": 950,
+    "year_min": "2010",
+    "year_max": "2026",
+    "n_annual_reports": 18,
+    "parsed": [
+      {
+        "notice_date": "2026-04-17",
+        "title": "贵州茅台:贵州茅台2025年年度报告",
+        "text_len": 5000,
+        "metric": "归属于上市公司股东的净利润",
+        "value": 82320067101.68
+      },
+      {
+        "notice_date": "2025-04-03",
+        "title": "贵州茅台:贵州茅台2024年年度报告",
+        "text_len": 5000,
+        "metric": "净利润",
+        "value": 92463692168.43
+      },
+      {
+        "notice_date": "2024-04-03",
+        "title": "贵州茅台:贵州茅台2023年年度报告",
+        "text_len": 5000,
+        "metric": "净利润",
+        "value": 66593247721.09
+      }
+    ],
+    "coverage_to_2010": true,
+    "parse_ok": 3
+  },
+  "600005": {
+    "label": "退市",
+    "n_ann": 500,
+    "year_min": "2010",
+    "year_max": "2017",
+    "n_annual_reports": 3,
+    "parsed": [
+      {
+        "notice_date": "2016-04-26",
+        "title": "600005:武钢股份2015年年度报告",
+        "text_len": 5000,
+        "metric": "归属于上市公司股东的净利润",
+        "value": -7514801773.88
+      },
+      {
+        "notice_date": "2012-04-24",
+        "title": "武钢股份：2011年年度报告",
+        "text_len": 10001,
+        "metric": "归属于上市公司股东的净利润",
+        "value": 1083593060.07
+      },
+      {
+        "notice_date": "2011-04-25",
+        "title": "武钢股份：2010年年度报告",
+        "text_len": 10001,
+        "metric": "归属于上市公司股东的净利润",
+        "value": 1704265460.43
+      }
+    ],
+    "coverage_to_2010": true,
+    "parse_ok": 3
+  },
+  "000010": {
+    "label": "ST",
+    "n_ann": 300,
+    "year_min": "2024",
+    "year_max": "2026",
+    "n_annual_reports": 2,
+    "parsed": [
+      {
+        "notice_date": "2026-04-29",
+        "title": "美丽生态:2025年年度报告",
+        "text_len": 10001,
+        "metric": "归属于上市公司股东的净利润",
+        "value": -34564363.86
+      },
+      {
+        "notice_date": "2025-04-29",
+        "title": "美丽生态:2024年年度报告",
+        "text_len": 10001,
+        "metric": "归属于上市公司股东的净利润",
+        "value": 17621359.94
+      }
+    ],
+    "coverage_to_2010": false,
+    "parse_ok": 2
+  }
+}
