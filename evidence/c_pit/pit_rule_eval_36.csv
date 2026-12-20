@@ -2,13 +2,13 @@
 000507,2016,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
 000507,2019,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p14:label_window
 002663,2021,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p7:label_window
-002663,2019,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
+002663,2019,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,"p28.0 narrative_万元（-104,586.48万元，精确）"
 002663,2024,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p7:label_window
 002663,2025,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p7:label_window
 300388,2016,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p8:label_window
 300388,2020,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p8:label_window
-603369,2021,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
-603369,2023,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
+603369,2021,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p5.0 主要会计数据表（元）
+603369,2023,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p5.0 主要会计数据表（元）
 601699,2011,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p4:label_window
 601699,2012,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p7:label_window
 601699,2015,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
@@ -19,12 +19,12 @@
 000632,2013,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p8:label_window
 000632,2020,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
 000632,2021,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p7:label_window
-600678,2019,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
+600678,2019,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p5.0 主要会计数据表（元）
 000752,2012,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p8:label_window
 000752,2016,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
-600750,2023,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
-600579,2019,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
-600579,2023,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
+600750,2023,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p52.0 合并利润表（元）
+600579,2019,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p33.0 主要会计数据/正文（元）
+600579,2023,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",PENDING
 002200,2020,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",pdf_missing
 000695,2013,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p8:label_window
 000695,2017,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
@@ -32,8 +32,8 @@
 000695,2021,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p7:label_window
 000695,2019,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
 000695,2020,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6:label_window
-000695,2023,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
+000695,2023,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",FAIL
 600338,2010,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p4:label_window
-600338,2025,1,True,True,True,False,False,False,PIT_PENDING,"missing:D4,C1,C2",not_in_label_window
+600338,2025,1,True,True,True,True,False,True,PIT_PENDING,missing:C1,p6.0 主要会计数据表/权益变动（元）
 000752,2017,5,True,True,True,True,False,True,PIT_PENDING,missing:C1（未做全量公告正文审计）,p2:label_window
-600753,2023,4,True,False,True,False,False,False,PIT_PENDING,missing:C1（未做全量公告正文审计）,not_in_label_window
+600753,2023,4,True,False,True,True,False,True,PIT_PENDING,"missing:D2,C1",p2.0 年报 p2/p11/p13（元）
