@@ -1,0 +1,15 @@
+待审: 1335
+  100/1335  elapsed 36s
+  200/1335  elapsed 75s
+  300/1335  elapsed 126s
+  400/1335  elapsed 171s
+  500/1335  elapsed 208s
+  600/1335  elapsed 250s
+  700/1335  elapsed 289s
+  800/1335  elapsed 335s
+  900/1335  elapsed 376s
+  1000/1335  elapsed 421s
+  1100/1335  elapsed 453s
+  1200/1335  elapsed 485s
+  1300/1335  elapsed 549s
+状态: {'downloaded': 1159, 'cached': 174, 'failed': 2} | 用时 714 s

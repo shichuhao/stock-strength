@@ -1,0 +1,12 @@
+{
+  "keyword_total": 835,
+  "keyword_class": {
+    "noise": 801,
+    "related": 33,
+    "missing": 1
+  },
+  "sample_total": 500,
+  "sample_leak": 16,
+  "sample_leak_rate": 0.032,
+  "download_fail": 2
+}

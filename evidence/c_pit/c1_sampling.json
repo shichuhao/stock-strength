@@ -1,0 +1,11 @@
+{
+  "universe_size": 15699,
+  "keyword": 835,
+  "non_keyword": 14864,
+  "sample_n": 500,
+  "sampling": "systematic over notice_date-sorted non-keyword list",
+  "seed": 20261221,
+  "step": 29.728,
+  "universe_csv_sha256": "03cf7a6795000b00ef213e69a5706681becdc174c82e8e6f3c5a5a980b4b9696",
+  "universe_csv": "output/c_pit/c1_universe_15699.csv"
+}
