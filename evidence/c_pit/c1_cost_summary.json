@@ -1,0 +1,12 @@
+{
+  "records": 38,
+  "unique_announcements": 15699,
+  "covered": 343,
+  "missing": 15356,
+  "shared_announcements": 8455,
+  "avg_pdf_kb": 1226.1,
+  "est_missing_mb": 19280.6,
+  "text_layer_ratio": 1.0,
+  "per_record_after_mean": 906.3,
+  "per_record_after_max": 1871
+}
