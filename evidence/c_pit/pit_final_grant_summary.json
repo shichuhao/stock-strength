@@ -1,0 +1,13 @@
+{
+  "pit_eligible_1": 36,
+  "core36": 36,
+  "version_chain_sample": 2,
+  "eligibility": {
+    "conditional": 105,
+    "excluded": 52,
+    "eligible": 36
+  },
+  "c1_level_core": "STATISTICAL",
+  "c1_exhaustive": false,
+  "two_sample_pit_eligible": 0
+}
