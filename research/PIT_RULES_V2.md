@@ -65,10 +65,11 @@ v2 把 C1 的一部分工作转为**统计性覆盖**，并保留两种状态：
 | C1 状态 | 数量 |
 |---|---:|
 | C1_EXHAUSTIVE_PASS | 0 |
-| C1_STATISTICAL_PASS | **0**（本轮未授予） |
-| **C1_PENDING** | **38** |
+| **C1_STATISTICAL_PASS** | **38**（2026-12-20 第 3 批后授予） |
+| C1_PENDING | 0 |
 
-`PIT_PENDING` 38 条不变，`pit_eligible = 0`。
+规则层 38 条 `PIT_PASS`（D1–D4 + C1_STATISTICAL + C2 全过）。
+**`pit_eligible` 字段仍为 0**——资格字段的翻转需 Shi 单独授权。
 
 ---
 
