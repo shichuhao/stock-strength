@@ -1,5 +1,7 @@
 {
-  "status": "DRAFT_FOR_SHI_REVIEW_NOT_FROZEN",
+  "status": "FROZEN_BY_SHI_2026-12-22",
+  "frozen_at": "2026-12-22",
+  "freeze_note": "D3 target and W_h frozen by Shi; sample_500 raw retained; D3 analysis uses 423 in-frame rows (n=423); 77 out_of_frame rows; 228 in-frame PDF missing remain in denominator.",
   "date": "2026-12-22",
   "sources": {
     "stock_basic": {

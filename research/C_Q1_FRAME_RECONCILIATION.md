@@ -114,5 +114,5 @@
 - **B-only 113 行日期未知 → 全部可判定**；其中 **65 行上市期外**。
 - Q1 500 行按 D3（含上市/退市当年的上市期内公司-年）：**框内 423 行、上市期外 77 行**（A-only 6、A∩B 6、B-only 65）；按 D2 严格：框内 420、上市期外 80（7/8/65）。
 - 旧“9 行”仅来自 A/AB 的 A 审计日期；其中 600553（2014/2017）、600614（2025）在 `stock_basic` 中为上市期外，A/AB 实际 12 行（D3）或 15 行（D2）。
-- 详细定义、W_h 候选与附录草案见 `research/C_Q1_POPULATION_WEIGHTS_V1_3_DRAFT.md` 与 `research/Q1_WH_APPENDIX_V1_DRAFT.json`。
+- 详细定义、W_h 候选与附录见 `research/C_Q1_POPULATION_WEIGHTS_V1_3.md` 与 `research/Q1_WH_APPENDIX_V1.json`（2026-12-22 已冻结）。
 - 本更正不改变冻结状态；Q1 目标、样本偏离与 250 家地位仍待 Shi 终审。
