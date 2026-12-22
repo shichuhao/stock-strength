@@ -43,31 +43,23 @@ def sample_d1_clusters(setup, pc, n, reps, rng):
 
 
 def _bootstrap_stats(clusters, B, rng):
-    """返回 (kk, nn, ph)，向量化分块；严格公司整群重抽，无近似。"""
+    """精确等价实现：按 (m_i, y_i) 聚合簇，整群重抽 = 对聚合组做多项重抽。
+
+    返回 (kk, nn, ph)，no 近似。"""
     L = len(clusters)
-    Cmax = max(len(x[0]) for x in clusters)
-    chunk = max(1, min(32, 20_000_000 // (B * Cmax)))
     kk_all = np.empty((L, B), dtype=np.float32)
     nn_all = np.empty((L, B), dtype=np.float32)
     ph = np.empty(L)
-    for s in range(0, L, chunk):
-        cc = min(chunk, L - s)
-        mp = np.zeros((cc, Cmax), dtype=np.float32)
-        yp = np.zeros((cc, Cmax), dtype=np.float32)
-        for j in range(cc):
-            mj, yj = clusters[s + j]
-            mp[j, :len(mj)] = mj
-            yp[j, :len(yj)] = yj
-        idx = rng.integers(0, Cmax, size=(cc, B, Cmax), dtype=np.int16)
-        # 无效簇（padding）权重置 0：用 mask 而非修改索引，保证每个整群样本来自真实公司
-        valid = idx < np.array([len(x[0]) for x in clusters[s:s + cc]], dtype=np.int16)[:, None, None]
-        mg = np.take_along_axis(mp[:, None, :], idx, axis=2)
-        yg = np.take_along_axis(yp[:, None, :], idx, axis=2)
-        nn = (mg * valid).sum(2)
-        kk = (yg * valid).sum(2)
-        kk_all[s:s + cc] = kk
-        nn_all[s:s + cc] = nn
-        ph[s:s + cc] = yp.sum(1) / mp.sum(1)
+    for j, (mj, yj) in enumerate(clusters):
+        C = len(mj)
+        keys = np.stack([mj.astype(np.int64), yj.astype(np.int64)], axis=1)
+        uc, cnt = np.unique(keys, axis=0, return_counts=True)
+        probs = cnt.astype(np.float64) / C
+        probs = probs / probs.sum()
+        W = rng.multinomial(C, probs, size=B).astype(np.float32)
+        kk_all[j] = W @ uc[:, 1].astype(np.float32)
+        nn_all[j] = W @ uc[:, 0].astype(np.float32)
+        ph[j] = yj.sum() / mj.sum()
     return kk_all, nn_all, ph
 
 

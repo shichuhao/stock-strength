@@ -56,11 +56,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scale", choices=["big", "small"], required=True)
     ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--end", type=int, default=999)
+    ap.add_argument("--n-index", type=int, default=-1)
+    ap.add_argument("--out", type=str, default=str(RES))
     ap.add_argument("--reps", type=int, default=4000)
     ap.add_argument("--B", type=int, default=1000)
     args = ap.parse_args()
 
-    have = pd.read_csv(RES) if RES.exists() else pd.DataFrame()
+    out_path = Path(args.out)
+    have = pd.read_csv(out_path) if out_path.exists() else pd.DataFrame()
     done = set()
     if len(have):
         for r in have.itertuples():
@@ -73,9 +77,11 @@ def main():
             continue
         setup = m.setup_scale(N, emp, seed=50000 + si)
         for ci, (scen, q, rho, p, gamma) in enumerate(cells):
-            if ci < args.start:
+            if ci < args.start or ci >= args.end:
                 continue
             for ni, n in enumerate(NS):
+                if args.n_index >= 0 and ni != args.n_index:
+                    continue
                 if (sname, "A2", scen, rho, p, gamma, n) in done:
                     continue
                 t0 = time.time()
@@ -107,7 +113,7 @@ def main():
                 print(sname, ci, scen, rho, p, gamma, n, round(time.time() - t0, 1), "s", flush=True)
                 if rows:
                     out = pd.concat([have, pd.DataFrame(rows)], ignore_index=True)
-                    out.to_csv(RES, index=False, encoding="utf-8-sig")
+                    out.to_csv(out_path, index=False, encoding="utf-8-sig")
                     have = out
                     rows = []
         print("scale done", sname, flush=True)
