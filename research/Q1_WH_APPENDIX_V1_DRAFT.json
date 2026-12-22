@@ -1,0 +1,77 @@
+{
+  "status": "DRAFT_FOR_SHI_REVIEW_NOT_FROZEN",
+  "date": "2026-12-22",
+  "sources": {
+    "stock_basic": {
+      "path": "O:/data/qlib_cn/ext/cn_data/stock_basic.csv",
+      "sha256": "a56bb8e30632eb7a0b4212708478bc2953997264a26421012afaafc9d599b519",
+      "bytes": 916377,
+      "mtime": "2026-12-04T07:10:32"
+    },
+    "universe_company_years": {
+      "path": "output/c_pit/q1_frame_universe_3347_company_years.csv",
+      "sha256": "3d9691349ac5cc20a62bccb32fad7a8664d0a031ead9f2e0596188f3a66fc3d8",
+      "rows": 53552
+    },
+    "sample_500": {
+      "path": "output/c_pit/q1_download/sample_500.csv",
+      "sha256": "171ed71901bc1b37b4bf6d528f459b65d3efe7bfc5548417c5845148d4db554f",
+      "rows": 500
+    }
+  },
+  "U": {
+    "definition": "A\u222aB deduped (A=2606, B=1753, overlap=1012)",
+    "firms": 3347,
+    "domain_firms": {"A_only": 1594, "AB": 1012, "B_only": 741},
+    "stock_basic_coverage": 3347,
+    "stock_basic_missing": 0
+  },
+  "candidate_definitions": {
+    "D1_all_U_years": {
+      "definition": "all (company, fiscal year) in U x 2010-2025, no listing filter",
+      "total_company_years": 53552,
+      "band_counts": {"2010-2013": 13388, "2014-2017": 13388, "2018-2021": 13388, "2022-2025": 13388},
+      "W_h": {"2010-2013": 0.25, "2014-2017": 0.25, "2018-2021": 0.25, "2022-2025": 0.25}
+    },
+    "D3_listed_inclusive": {
+      "definition": "listing_year <= fiscal_year <= delisting_year (or no delist date)",
+      "total_company_years": 44778,
+      "band_counts": {"2010-2013": 9308, "2014-2017": 10824, "2018-2021": 11917, "2022-2025": 12729},
+      "W_h": {"2010-2013": 0.20787, "2014-2017": 0.241726, "2018-2021": 0.266135, "2022-2025": 0.284269},
+      "domain_band_counts": {
+        "A": {"2010-2013": 5583, "2014-2017": 6306, "2018-2021": 6237, "2022-2025": 6029},
+        "AB": {"2010-2013": 3725, "2014-2017": 4048, "2018-2021": 4029, "2022-2025": 3842},
+        "B": {"2010-2013": 0, "2014-2017": 470, "2018-2021": 1651, "2022-2025": 2858}
+      }
+    },
+    "D2_listed_strict": {
+      "definition": "listing_date <= y-12-31 and (delist_date is null or delist_date > y-12-31)",
+      "total_company_years": 44545,
+      "band_counts": {"2010-2013": 9295, "2014-2017": 10810, "2018-2021": 11867, "2022-2025": 12573},
+      "W_h": {"2010-2013": 0.208665, "2014-2017": 0.242676, "2018-2021": 0.266405, "2022-2025": 0.282254}
+    }
+  },
+  "sample_500_frame_check": {
+    "seed": "PCG64(20261231)",
+    "rows": 500,
+    "unique_firms": 462,
+    "domain_rows": {"A_only": 219, "AB": 168, "B_only": 113},
+    "D3_listed_inclusive": {
+      "in_frame": 423,
+      "out_of_frame": 77,
+      "in_frame_by_band": {"2010-2013": 91, "2014-2017": 95, "2018-2021": 114, "2022-2025": 123},
+      "out_by_domain": {"A_only": 6, "AB": 6, "B_only": 65}
+    },
+    "D2_listed_strict": {
+      "in_frame": 420,
+      "out_of_frame": 80,
+      "in_frame_by_band": {"2010-2013": 90, "2014-2017": 95, "2018-2021": 112, "2022-2025": 123},
+      "out_by_domain": {"A_only": 7, "AB": 8, "B_only": 65}
+    }
+  },
+  "recommendation_draft": {
+    "primary_target": "D3_listed_inclusive (U=3347 listed company-years; W_h as above)",
+    "not_recommended": "D1_all_U_years (includes pre-listing years; W_h artificially 0.25)",
+    "note": "sample_500 is not a sample from D3 frame; conditioning yields 423 in-frame rows (not 500). Do not drop rows from raw file; decision on using 423 vs redraw requires separate approval."
+  }
+}
