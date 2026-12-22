@@ -69,6 +69,20 @@
       "out_by_domain": {"A_only": 7, "AB": 8, "B_only": 65}
     }
   },
+  "download_crosstab_D3": {
+    "in_frame": {"pdf_available": 195, "pdf_missing": 228, "total": 423, "availability_rate": 0.461},
+    "out_of_frame": {"pdf_available": 1, "pdf_missing": 76, "total": 77},
+    "total_pdf_available": 196,
+    "in_frame_available_rate": "195/423 = 46.10%",
+    "out_of_frame_available_detail": ["002655 2011 (AB): downloaded; archived only, excluded from D3 analysis"],
+    "in_frame_by_band": {
+      "2010-2013": {"total": 91, "available": 58, "missing": 33},
+      "2014-2017": {"total": 95, "available": 16, "missing": 79},
+      "2018-2021": {"total": 114, "available": 15, "missing": 99},
+      "2022-2025": {"total": 123, "available": 106, "missing": 17}
+    },
+    "source": "research/C_Q1_PDF_FRAME_CROSSTAB.md; output/c_pit/q1_download/q1_frame_pdf_crosstab.csv"
+  },
   "recommendation_draft": {
     "primary_target": "D3_listed_inclusive (U=3347 listed company-years; W_h as above)",
     "not_recommended": "D1_all_U_years (includes pre-listing years; W_h artificially 0.25)",
